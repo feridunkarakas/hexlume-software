@@ -275,7 +275,7 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 			<button data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span>Etkinlikler</span></button>
 			<button data-tab="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M19 14.5c1.8 1 3 3.1 3 5.5"/></svg><span>Oyuncular</span></button>
 			<button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ayarlar</span></button>
-			<button data-tab="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><span>Kodlar</span></button>
+			<button data-tab="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><span>Hediyeler</span></button>
 			<button data-tab="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg><span>Geri bildirim</span><b class="badge hidden" id="fbBadge" style="margin-left:auto">0</b></button>
 			<button data-tab="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Loglar</span></button>
 			<button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg><span>İşlem kaydı</span></button>
@@ -382,12 +382,30 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 		</section>
 
 		<!-- İŞLEM KAYDI -->
-		<!-- PROMOSYON KODLARI (2026-11-03, supabase/migrations/0014_mailbox.sql; Feridun: panelden tek oyuncuya / herkese doğrudan ödül
-		     gönderilmez, yalnız kod oluşturulur, kod paylaşılır, kodu giren ödülü alır) -->
+		<!-- HEDİYE + PROMOSYON KODLARI (supabase/migrations/0014_mailbox.sql). 2026-11-03: yalnız promosyon kodu.
+		     2026-12-04 (Feridun: "panelden seçtiğim oyuncuya hediye gönderimi"): tek oyuncuya doğrudan hediye (admin_mail_send). -->
 		<section data-page="mail" class="hidden">
-			<div class="page-head"><div><h1>Promosyon kodları</h1><p>Kod oluştur, ödülünü belirle, kodu paylaş; kodu giren oyuncu ödülü alır</p></div><button id="refreshMail" class="ghost">Yenile</button></div>
+			<div class="page-head"><div><h1>Hediyeler</h1><p>Bir oyuncuya doğrudan hediye gönder ya da promosyon kodu oluştur</p></div><button id="refreshMail" class="ghost">Yenile</button></div>
 			<div class="card">
-				<h2>Yeni kod</h2>
+				<h2>Oyuncuya hediye gönder</h2>
+				<p class="sub">Hediye oyuncunun Posta Kutusu'na düşer, "Al" ile alır. Oyunda yeni sürüm gerekmez. Oyuncu ID'sini Oyuncular sayfasından (⋯ &gt; Hediye gönder) ya da geri bildirimden alabilirsin.</p>
+				<div class="row">
+					<div style="flex:2 1 220px"><label for="gfTo">Oyuncu ID</label><input id="gfTo" maxlength="24" placeholder="ör. RH-7K3QX9" style="text-transform:uppercase"></div>
+					<div><label for="gfDays">Kaç gün içinde alınabilir</label><input id="gfDays" type="number" min="1" max="365" value="30"></div>
+				</div>
+				<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gfAll" style="width:auto"> Tek oyuncuya değil, bütün oyunculara gönder</label>
+				<label for="gfTitle">Oyuncunun göreceği başlık</label><input id="gfTitle" maxlength="80" placeholder="Hediye">
+				<label for="gfBody">Mesaj metni</label><textarea id="gfBody" maxlength="600" placeholder="İsteğe bağlı, ör. Hata bildirimin için teşekkürler!"></textarea>
+				<label>Ödül (en az biri)</label><div class="grant-grid" id="gfGrant"></div>
+				<div class="row" style="margin-top:16px;align-items:center">
+					<p class="muted small" style="margin:0;flex:3 1 260px" id="gfPreview"></p>
+					<button class="primary fit" id="gfSend">Hediyeyi gönder</button>
+				</div>
+				<div class="msg" id="gfMsg"></div>
+			</div>
+			<div class="card"><h2>Gönderilen hediyeler</h2><div id="giftList"></div></div>
+			<div class="card">
+				<h2>Yeni promosyon kodu</h2>
 				<p class="sub">Oyuncu kodu oyunda Profil &gt; Ayarlar &gt; Promosyon Kodu &gt; Kod Gir ile yazar; ödül Posta Kutusu'na düşer, "Al" ile alır. Her oyuncu bir kodu bir kez kullanabilir.</p>
 				<div class="row">
 					<div style="flex:2 1 280px"><label for="pcCode">Kod (A-Z, 0-9, _ -)</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="pcCode" maxlength="24" placeholder="ör. HEWRUNE2026" style="text-transform:uppercase;flex:1 1 auto;min-width:0"><button class="ghost fit" id="pcRandom" type="button" title="Rastgele kod">Rastgele</button></div></div>
@@ -403,7 +421,7 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 				</div>
 				<div class="msg" id="pcMsg"></div>
 			</div>
-			<div class="card"><h2>Kodlar</h2><div id="promoList"></div></div>
+			<div class="card"><h2>Promosyon kodları</h2><div id="promoList"></div></div>
 		</section>
 
 		<!-- GERİ BİLDİRİM (2026-11-03, supabase/migrations/0015_feedback.sql; oyunda Profil > Ayarlar > Hata / Öneri > Bildir) -->
@@ -887,6 +905,7 @@ function playerItem(p) {
 		if (!p.hidden && !await ask(`${p.nickname} gizlensin mi?`, "Sıralamada görünmez, skorları silinir.", { yes: "Gizle" })) return;
 		done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: p.banned, p_hidden: !p.hidden, p_reason: p.reason }), "Güncellendi.");
 	});
+	if (p.public_id) item("Hediye gönder", null, () => giftTo(p.public_id));
 	item("Adı sıfırla", null, async () => {
 		if (!await ask("Ad sıfırlansın mı?", `"${p.nickname}" rastgele bir adla değiştirilir.`, { yes: "Sıfırla" })) return;
 		done(rpc("admin_reset_nickname", { p_user: p.user_id }), "Ad sıfırlandı.");
@@ -1090,7 +1109,7 @@ async function loadLog() {
 }
 
 // --- promosyon kodları (2026-11-03, 0014_mailbox.sql) ---
-// Panelden doğrudan ödül gönderilmez (Feridun); admin_mail_send SQL'de duruyor ama panel kullanmıyor.
+// 2026-12-04: doğrudan hediye de var (admin_mail_send / admin_mail_list / admin_mail_delete).
 // Ödül biçimi oyunla aynı (data/shop.json): tek parça {type, amount} ya da {type: "bundle", parts: [...]}.
 const GRANT_KINDS = [["diamonds", "Elmas"], ["stones", "Yükseltme Taşı"], ["ench_stones", "Efsun Taşı"], ["keys", "Boss Anahtarı"],
 	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"]];
@@ -1149,8 +1168,59 @@ $("pcCreate").onclick = async () => {
 		loadMail();
 	} catch (e) { say("pcMsg", mailErr(e), "err"); }
 };
+// --- doğrudan hediye (2026-12-04) ---
+function giftPreview() {
+	const all = $("gfAll").checked, to = $("gfTo").value.trim().toUpperCase(), days = Number($("gfDays").value) || 30;
+	$("gfTo").disabled = all;
+	$("gfPreview").textContent = `${all ? "BÜTÜN OYUNCULAR" : to || "ID"}: ${grantText(readGrant($("gfGrant")))} · ${days} gün içinde alınabilir`;
+}
+buildGrantInputs($("gfGrant"), giftPreview);
+$("gfTo").oninput = $("gfDays").oninput = $("gfAll").onchange = giftPreview;
+function giftTo(id) { openTab("mail"); $("gfAll").checked = false; $("gfTo").value = id || ""; giftPreview(); $("gfTitle").focus(); }
+$("gfSend").onclick = async () => {
+	const all = $("gfAll").checked, grant = readGrant($("gfGrant"));
+	let to = $("gfTo").value.trim().toUpperCase();
+	if (/^[A-Z0-9]{6}$/.test(to)) to = "RH-" + to; // "RH-" yazılmadıysa ekle
+	const title = $("gfTitle").value.trim() || "Hediye", days = Math.min(Math.max(Number($("gfDays").value) || 30, 1), 365);
+	if (!all && !to) return say("gfMsg", "Oyuncu ID'sini yaz.", "err");
+	if (!grant) return say("gfMsg", "En az bir ödül gir.", "err");
+	const who = all ? "BÜTÜN oyunculara" : `${to} oyuncusuna`;
+	if (!await ask("Hediye gönderilsin mi?", `${who}: ${grantText(grant)}. Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz.`,
+		{ yes: "Gönder", danger: all })) return;
+	say("gfMsg", "Gönderiliyor…");
+	try {
+		const r = await rpc("admin_mail_send", { p_public_id: all ? null : to, p_title: title, p_body: $("gfBody").value, p_grant: grant, p_days: days });
+		if (!r.ok) return say("gfMsg", r.error === "player_not_found" ? `${to} ID'li oyuncu bulunamadı.` : MAIL_ERR[r.error] || r.error, "err");
+		say("gfMsg", `Gönderildi: ${who} ${grantText(grant)}.`, "good");
+		$("gfTo").value = $("gfTitle").value = $("gfBody").value = ""; $("gfAll").checked = false;
+		buildGrantInputs($("gfGrant"), giftPreview); giftPreview();
+		loadGifts();
+	} catch (e) { say("gfMsg", mailErr(e), "err"); }
+};
+async function loadGifts() {
+	try {
+		const list = await rpc("admin_mail_list", { p_limit: 100 });
+		$("giftList").replaceChildren(...(list.length ? list.map((m) => {
+			const expired = m.expires_at && new Date(m.expires_at) < new Date();
+			const to = m.to_public_id ? `${m.to_nickname || "?"} ${m.to_public_id}` : "Bütün oyuncular";
+			const state = m.to_public_id ? (m.claims ? "alındı" : expired ? "süresi doldu" : "bekliyor") : `${m.claims} kişi aldı`;
+			const it = el("div", "list-item"); it.style.setProperty("--c", m.claims ? "#5fe08a" : "var(--line2)");
+			const g = el("div", "grow"); const top = el("div", "top");
+			top.append(el("b", null, to), el("span", "meta", `${fmt(m.created_at)} · ${state}`));
+			g.append(top, el("div", "meta", `${grantText(m.grant)} · ${m.title}${m.expires_at ? " · son gün " + fmt(m.expires_at) : ""}`));
+			const a = el("div", "actions");
+			const del = el("button", "danger", m.claims ? "Listeden kaldır" : "Geri al");
+			del.onclick = async () => {
+				const txt = m.claims ? "Hediye zaten alındı; yalnız kayıt silinir, oyuncudaki ödül kalır." : "Hediye Posta Kutusu'ndan kaldırılır, oyuncu alamaz.";
+				if (!await ask(m.claims ? "Kayıt silinsin mi?" : "Hediye geri alınsın mı?", txt, { yes: m.claims ? "Sil" : "Geri al", danger: true })) return;
+				try { await rpc("admin_mail_delete", { p_id: m.id }); loadGifts(); } catch (e) { toast(e.message, "err"); }
+			};
+			a.append(del); g.append(a); it.append(g); return it;
+		}) : [el("div", "empty", "Henüz hediye gönderilmedi.")]));
+	} catch (e) { $("giftList").replaceChildren(el("div", "msg err", mailErr(e))); }
+}
 async function loadMail() {
-	promoPreview();
+	promoPreview(); giftPreview(); loadGifts();
 	try {
 		const codes = await rpc("admin_promo_list", {});
 		$("promoList").replaceChildren(...(codes.length ? codes.map((c) => {
@@ -1215,6 +1285,7 @@ async function loadFeedback() {
 			if (f.status !== "done") add("Çözüldü", "ghost", () => setFb(f.id, "done"));
 			if (f.status !== "new") add("Yeniye al", "ghost", () => setFb(f.id, "new"));
 			if (f.public_id) add("Kimliği kopyala", "ghost", () => copyCode(f.public_id));
+			if (f.public_id) add("Hediye gönder", "ghost", () => giftTo(f.public_id));
 			add("Sil", "danger", async () => {
 				if (!(await ask("Mesaj silinsin mi?", f.message.slice(0, 120), { yes: "Sil", danger: true }))) return;
 				try { await rpc("admin_feedback_delete", { p_id: f.id }); toast("Silindi", "good"); loadFeedback(); } catch (e) { toast(e.message, "err"); }
