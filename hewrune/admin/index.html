@@ -396,7 +396,7 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 				<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gfAll" style="width:auto"> Tek oyuncuya değil, bütün oyunculara gönder</label>
 				<label for="gfTitle">Oyuncunun göreceği başlık</label><input id="gfTitle" maxlength="80" placeholder="Hediye">
 				<label for="gfBody">Mesaj metni</label><textarea id="gfBody" maxlength="600" placeholder="İsteğe bağlı, ör. Hata bildirimin için teşekkürler!"></textarea>
-				<label>Ödül (en az biri)</label><div class="grant-grid" id="gfGrant"></div>
+				<label>Ödül (en az 1, en fazla 6 tür)</label><div class="grant-grid" id="gfGrant"></div>
 				<div class="row" style="margin-top:16px;align-items:center">
 					<p class="muted small" style="margin:0;flex:3 1 260px" id="gfPreview"></p>
 					<button class="primary fit" id="gfSend">Hediyeyi gönder</button>
@@ -414,7 +414,7 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 				</div>
 				<label for="pcTitle">Oyuncunun göreceği başlık</label><input id="pcTitle" maxlength="80" placeholder="Promosyon hediyesi">
 				<label for="pcBody">Mesaj metni</label><textarea id="pcBody" maxlength="600" placeholder="İsteğe bağlı, ör. Facebook grubumuza hoş geldin!"></textarea>
-				<label>Ödül (en az biri)</label><div class="grant-grid" id="pcGrant"></div>
+				<label>Ödül (en az 1, en fazla 6 tür)</label><div class="grant-grid" id="pcGrant"></div>
 				<div class="row" style="margin-top:16px;align-items:center">
 					<p class="muted small" style="margin:0;flex:3 1 260px" id="pcPreview"></p>
 					<button class="primary fit" id="pcCreate">Kodu oluştur</button>
@@ -1126,6 +1126,10 @@ function readGrant(box) {
 	if (!parts.length) return null;
 	return parts.length === 1 ? parts[0] : { type: "bundle", parts };
 }
+// Sunucu (rh_grant_ok) ve oyun (MailService.grant_ok) tek hediyede en çok 6 tür kabul eder; 7 tür "Ödül geçersiz" döner.
+const MAX_GRANT_PARTS = 6;
+function grantTooBig(g) { return !!g && g.type === "bundle" && g.parts.length > MAX_GRANT_PARTS; }
+const TOO_BIG_MSG = `Tek hediyede en fazla ${MAX_GRANT_PARTS} tür ödül olabilir (oyunun sınırı). Bir türü sıfırla, onu ayrı bir hediye olarak gönder.`;
 function grantText(g) {
 	if (!g) return "ödülsüz";
 	const parts = g.type === "bundle" ? g.parts : [g];
@@ -1156,6 +1160,7 @@ $("pcCreate").onclick = async () => {
 	const code = $("pcCode").value.trim().toUpperCase(), title = $("pcTitle").value.trim() || "Promosyon hediyesi", grant = readGrant($("pcGrant"));
 	if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return say("pcMsg", MAIL_ERR.bad_code, "err");
 	if (!grant) return say("pcMsg", "En az bir ödül gir.", "err");
+	if (grantTooBig(grant)) return say("pcMsg", TOO_BIG_MSG, "err");
 	say("pcMsg", "Oluşturuluyor…");
 	try {
 		const r = await rpc("admin_promo_create", { p_code: code, p_title: title, p_body: $("pcBody").value, p_grant: grant,
@@ -1172,7 +1177,9 @@ $("pcCreate").onclick = async () => {
 function giftPreview() {
 	const all = $("gfAll").checked, to = $("gfTo").value.trim().toUpperCase(), days = Number($("gfDays").value) || 30;
 	$("gfTo").disabled = all;
-	$("gfPreview").textContent = `${all ? "BÜTÜN OYUNCULAR" : to || "ID"}: ${grantText(readGrant($("gfGrant")))} · ${days} gün içinde alınabilir`;
+	const g = readGrant($("gfGrant"));
+	$("gfPreview").textContent = `${all ? "BÜTÜN OYUNCULAR" : to || "ID"}: ${grantText(g)} · ${days} gün içinde alınabilir`;
+	say("gfMsg", grantTooBig(g) ? TOO_BIG_MSG : "", grantTooBig(g) ? "err" : null);
 }
 buildGrantInputs($("gfGrant"), giftPreview);
 $("gfTo").oninput = $("gfDays").oninput = $("gfAll").onchange = giftPreview;
@@ -1184,6 +1191,7 @@ $("gfSend").onclick = async () => {
 	const title = $("gfTitle").value.trim() || "Hediye", days = Math.min(Math.max(Number($("gfDays").value) || 30, 1), 365);
 	if (!all && !to) return say("gfMsg", "Oyuncu ID'sini yaz.", "err");
 	if (!grant) return say("gfMsg", "En az bir ödül gir.", "err");
+	if (grantTooBig(grant)) return say("gfMsg", TOO_BIG_MSG, "err");
 	const who = all ? "BÜTÜN oyunculara" : `${to} oyuncusuna`;
 	if (!await ask("Hediye gönderilsin mi?", `${who}: ${grantText(grant)}. Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz.`,
 		{ yes: "Gönder", danger: all })) return;
