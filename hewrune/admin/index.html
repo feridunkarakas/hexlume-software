@@ -7,7 +7,7 @@
 <title>Hewrune Admin</title>
 <!-- Tur 74: Hewrune admin paneli; Tur 76: yeni görünüm (yan menü, görsel etkinlik kartları, modal onaylar) + 3 yeni etkinlik türü.
      Kaynak: rune-hunter/docs/admin/index.html; yayın: hexlume-software/hewrune/admin/.
-     Sunucu: supabase/migrations/0007_admin_liveops.sql + 0011_more_events.sql (her işlem sunucuda rh_is_admin ile denetlenir).
+     Sunucu: supabase/migrations/0007_admin_liveops.sql + 0011_more_events.sql + 0018_season_event.sql (görevli etkinlik) (her işlem sunucuda rh_is_admin ile denetlenir).
      Harici betik yok: Supabase Auth + REST uçlarına doğrudan fetch. Kullanıcı verisi yalnız textContent ile yazılır.
      İkonlar oyunun kendi çizimleri (data URI). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,6 +91,13 @@ textarea { width: 100%; min-height: 70px; resize: vertical; font: inherit; color
 .live-box .info { flex: 1 1 220px; }
 
 /* etkinlik kartları */
+.se-q { padding: 8px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); margin-top: 8px; }
+.se-row { display: grid; grid-template-columns: minmax(120px, 1.2fr) 80px 70px minmax(120px, 1fr) 70px 34px; gap: 6px; align-items: center; }
+.se-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.se-step { display: grid; grid-template-columns: 80px minmax(110px, 1fr) 70px minmax(110px, 1fr) 70px 34px; gap: 6px; align-items: center; margin-top: 6px; }
+.se-row input, .se-row select, .se-row2 input, .se-step input, .se-step select { padding: 7px 8px; font-size: 13px; }
+.se-head { color: var(--muted); font-size: 12px; }
+@media (max-width: 560px) { .se-row, .se-step, .se-row2 { grid-template-columns: 1fr 1fr; } }
 .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .ev-card { text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--line); min-height: 150px; }
 .ev-card:hover { border-color: var(--c); }
@@ -301,6 +308,45 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 		<!-- ETKİNLİKLER -->
 		<section data-page="events" class="hidden">
 			<div class="page-head"><div><h1>Etkinlikler</h1><p>Başlat, planla, bitir</p></div></div>
+			<div class="card" id="seasonCard">
+				<h2>Görevli etkinlik (Yılbaşı vb.)</h2>
+				<p class="sub">Oyunda Menü &gt; Etkinlikler'de kendi penceresiyle açılır: haritada hediye paketleri çıkar, kırınca jeton (kar tanesi) düşer; etkinlik görevleri ve jetonla açılan ödül yolu olur. Build gerekmez.</p>
+				<div class="row">
+					<div><label for="seTpl">Şablon</label><select id="seTpl"><option value="xmas">Yılbaşı Şenliği</option><option value="empty">Boş</option></select></div>
+					<button class="fit" id="seLoad">Şablonu yükle</button>
+				</div>
+				<div class="row">
+					<div><label for="seTitle">Ad (Türkçe)</label><input id="seTitle" maxlength="40"></div>
+					<div><label for="seTitleEn">Ad (İngilizce)</label><input id="seTitleEn" maxlength="40"></div>
+				</div>
+				<div class="row">
+					<div><label for="seDesc">Açıklama (Türkçe)</label><input id="seDesc" maxlength="200"></div>
+					<div><label for="seDescEn">Açıklama (İngilizce)</label><input id="seDescEn" maxlength="200"></div>
+				</div>
+				<div class="row">
+					<div><label for="seTheme">Tema (çizimler oyunda)</label><select id="seTheme"><option value="xmas">Yılbaşı: hediye paketi + kar tanesi</option></select></div>
+					<div><label for="seRate">Hediye paketi şansı (nesne başına %)</label><input id="seRate" type="number" min="0" max="20" step="0.5"></div>
+					<div><label for="seTokMin">Paket başı jeton (en az)</label><input id="seTokMin" type="number" min="0" max="100"></div>
+					<div><label for="seTokMax">Paket başı jeton (en çok)</label><input id="seTokMax" type="number" min="0" max="100"></div>
+				</div>
+				<div class="row">
+					<div><label for="seStart">Başlangıç</label><input id="seStart" type="datetime-local"></div>
+					<div><label for="seEnd">Bitiş (en çok 31 gün)</label><input id="seEnd" type="datetime-local"></div>
+					<div><label for="seNote">Not (yalnız panelde)</label><input id="seNote" maxlength="200"></div>
+				</div>
+				<p class="sub" style="margin-top:20px">Etkinlik görevleri <span class="muted small">(başlıkta {target} hedef sayısıyla değişir)</span></p>
+				<div id="seQuests"></div>
+				<button class="fit" id="seAddQ" style="margin-top:8px">+ Görev ekle</button>
+				<p class="sub" style="margin-top:20px">Ödül yolu <span class="muted small">(toplam kazanılan jetona göre açılır; artan sırada)</span></p>
+				<div id="seTrack"></div>
+				<button class="fit" id="seAddS" style="margin-top:8px">+ Basamak ekle</button>
+				<div class="preview" id="sePreview" style="margin-top:16px"></div>
+				<div class="row" style="margin-top:16px;align-items:center">
+					<p class="muted small" style="margin:0;flex:3 1 260px">Oyuncular oyunu açınca ya da en geç 10 dakika içinde görür; ilk görüşte ana ekranda duyurulur. Çarpan etkinlikleriyle (Altın Yağmuru vb.) aynı anda sürebilir. Yeni bir görevli etkinlik başlayınca jetonlar sıfırdan başlar.</p>
+					<button class="primary fit" id="seSave">Etkinliği kaydet</button>
+				</div>
+				<div class="msg" id="seMsg"></div>
+			</div>
 			<div class="card">
 				<h2>Yeni etkinlik</h2>
 				<p class="sub">1. Etkinliği seç</p>
@@ -527,7 +573,7 @@ function weekendNow() {
 	return { kind, ends: new Date((endDay * 86400 - 3 * 3600) * 1000) };
 }
 function multOf(e) { const k = KINDS[e.kind]; const p = e.params || {}; return k ? Number(p[k.param] ?? k.def) : null; }
-function evTitle(kind, m) { const k = KINDS[kind]; return k ? `${m}x ${k.name}` : kind; }
+function evTitle(kind, m, e) { if (kind === "season") return (e && e.params && e.params.title) || "Görevli etkinlik"; const k = KINDS[kind]; return k ? `${m}x ${k.name}` : kind; }
 function evIcon(kind, size) {
 	const k = KINDS[kind];
 	const box = el("div", "ev-icon");
@@ -723,8 +769,8 @@ async function loadLiveNow() {
 		if (act) {
 			const k = KINDS[act.kind];
 			const info = el("div", "info");
-			const t = el("h2", null, evTitle(act.kind, multOf(act))); t.append(el("span", "badge active", "Sürüyor"));
-			info.append(t, el("div", "muted", (k ? k.desc(multOf(act)) : "") + ` Bitmesine ${left(act.ends_at)}.`));
+			const t = el("h2", null, evTitle(act.kind, multOf(act), act)); t.append(el("span", "badge active", "Sürüyor"));
+			info.append(t, el("div", "muted", (k ? k.desc(multOf(act)) : act.kind === "season" ? ((act.params || {}).desc || "") + " " : "") + ` Bitmesine ${left(act.ends_at)}.`));
 			const b = el("button", "soft-danger fit", "Şimdi bitir");
 			b.onclick = () => endEvent(act, () => loadStats());
 			wrap.append(evIcon(act.kind, 64), info, b);
@@ -741,7 +787,7 @@ async function loadLiveNow() {
 		} else {
 			const info = el("div", "info");
 			info.append(el("h2", null, "Panel etkinliği yok"),
-				el("div", "muted", "Hafta sonu takvimi açıksa cumartesi-pazar otomatik etkinlik olur." + (next ? ` Sıradaki: ${evTitle(next.kind, multOf(next))}, ${fmt(next.starts_at)}.` : "")));
+				el("div", "muted", "Hafta sonu takvimi açıksa cumartesi-pazar otomatik etkinlik olur." + (next ? ` Sıradaki: ${evTitle(next.kind, multOf(next), next)}, ${fmt(next.starts_at)}.` : "")));
 			const b = el("button", "primary fit", "Etkinlik başlat");
 			b.onclick = () => openTab("events");
 			wrap.append(evIcon("events", 64), info, b);
@@ -803,7 +849,7 @@ $("evSave").onclick = async () => {
 };
 async function endEvent(e, after) {
 	const active = e.status === "active";
-	if (!await ask(active ? "Etkinlik bitirilsin mi?" : "Planlanan etkinlik silinsin mi?", evTitle(e.kind, multOf(e)) + (active ? " hemen sona erer." : " hiç başlamaz."),
+	if (!await ask(active ? "Etkinlik bitirilsin mi?" : "Planlanan etkinlik silinsin mi?", evTitle(e.kind, multOf(e), e) + (active ? " hemen sona erer." : " hiç başlamaz."),
 		{ yes: active ? "Bitir" : "Sil", danger: true })) return;
 	try { await rpc("admin_event_end", { p_id: e.id }); toast(active ? "Etkinlik bitirildi." : "Etkinlik silindi.", "good"); after(); } catch (x) { toast(x.message, "err"); }
 }
@@ -828,7 +874,7 @@ async function loadEvents() {
 				it.style.setProperty("--c", st === "ended" ? "var(--line2)" : (k ? k.color : "var(--accent)"));
 				const g = el("div", "grow");
 				const top = el("div", "top");
-				const t = el("b", null, evTitle(e.kind, multOf(e)));
+				const t = el("b", null, evTitle(e.kind, multOf(e), e));
 				t.append(el("span", "badge " + e.status, status[e.status] || e.status));
 				top.append(t, el("span", "meta", st === "active" ? `${left(e.ends_at)} kaldı` : st === "scheduled" ? `${left(e.starts_at)} sonra başlar` : ""));
 				g.append(top, el("div", "meta", `${fmt(e.starts_at)} – ${fmt(e.ends_at)}`));
@@ -837,6 +883,7 @@ async function loadEvents() {
 					const a = el("div", "actions");
 					const b = el("button", "soft-danger", st === "active" ? "Şimdi bitir" : "İptal et");
 					b.onclick = () => endEvent(e, loadEvents);
+					if (e.kind === "season") { const ed = el("button", null, "Düzenle"); ed.onclick = () => seEdit(e); a.append(ed); }
 					a.append(b); g.append(a);
 				}
 				it.append(evIcon(e.kind, 44), g);
@@ -846,6 +893,161 @@ async function loadEvents() {
 		box.replaceChildren(...out);
 	} catch (e) { box.replaceChildren(el("span", "msg err", e.message)); }
 }
+
+// --- 2026-12-13: görevli sezon etkinliği (kind "season"; oyunda scripts/systems/season_math.gd + season_service.gd) ---
+const SEASON_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABoklEQVR4nO3bMUoDQRQG4H9+xhTa2FoJip3GIiKiINgYwQN4AGvTeADxAGm0sUlp4Q3UxkIUEVMYS1HIIbQwYGx9K2QZdmZX+PN1b2dnZ5uZ93Zn1yGx+tzy8Hfcfdsz7Y35CxP33p8dSkSII8QR4nzZA37fnld9CwYhjhBHiHOp8/5Ha8W0t3ZrI/t3mvel1gWEOEIcIc6nHmCwOG3idt+2H85+okqEOEIcIc6nzvuh9q/WTdxpYpiyLiDEEeIIcT513s/T7k9WWhcQ4ghxhDifOu8/Hj2YePV47V/VBYQ4QhwhzqfO+6Fzvuy6gBBHiCPEuaJ5P7T2z/NauzTx2cxm0n0EQhwhjhDnQzsUnfO90wkT1w8GJl742rEdEu8jEOIIcYQ4FzvvZ/P4nzldUN4aEFoXEOIIcYQ4Hzvvx57zee8Ui9YFhDhCHCHOxd7fz9q+MZfPdb0V97PAqZOnkXUBIY4QR4hz2QPZNaGojaVG0Pl3L92Yw4+fBfIQ4ghxPnug6H577DVk/L9AYoQ4QpxLPUDomjD+d7hkhDhWfQNV+wEbE3bPtJlwGgAAAABJRU5ErkJggg==";
+const SEASON_TOKEN = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABSElEQVR4nO3bwU3EMBCF4X+eUglcEUsn1EAHlEIHWwOdsIgrtAJXMkI7spw4SM/fLTuOvZexx3ESDHZ/c/r+ff3+dQkOJMwJc8JcjM75p9e3Vfz8+MCRc4IwJ8wJc8vodfz5bn19Hjx+JswJc8LcssE6vopnl891+5eP6/HT7fX+qvFb5wRhTpgT5mLv2j77I+evtt977yDMCXPC3NLbQc7JKmdzHZC1zim9hDlhTpiLap3feh2vbF1HVHWCMCfMCXNR1fb5GV5ex6t4tnX7Kl7tHYQ5YU6Yi/zDrAPMCHPCXLTeUM0R1X6+N57NZ4KdhDlhbuntoDVnq/cDeueEVsKcMCfMxeizwGo/P/qsUJgT5oS5YOf39HL76rl+a39zL9BJmBPmltYbenOuOgfYe/xMmBPmhLkYPeD8bvCfEeZ09B+YpmniQD9iVabW0j52LgAAAABJRU5ErkJggg==";
+ICONS.season = SEASON_ICON;
+const SEASON_TEMPLATES = { xmas: {"title": "Yılbaşı Şenliği", "title_en": "Winter Festival", "desc": "Haritada hediye paketlerini kır, kar tanesi topla, ödül yolundaki hediyeleri aç!", "desc_en": "Break gift boxes on the map, collect snowflakes and open the gifts on the reward path!", "theme": "xmas", "gift_rate": 0.06, "gift_tokens": [2, 4], "quests": [{"id": "gift_10", "event": "gift_break", "target": 10, "title": "{target} hediye paketi kır", "title_en": "Break {target} gift boxes", "tokens": 20}, {"id": "gift_50", "event": "gift_break", "target": 50, "title": "{target} hediye paketi kır", "title_en": "Break {target} gift boxes", "tokens": 60, "reward": {"type": "diamonds", "amount": 20}}, {"id": "gift_150", "event": "gift_break", "target": 150, "title": "{target} hediye paketi kır", "title_en": "Break {target} gift boxes", "tokens": 150, "reward": {"type": "premium_chest", "count": 1}}, {"id": "obj_3k", "event": "object_break", "target": 3000, "title": "{target} nesne kır", "title_en": "Break {target} objects", "tokens": 40}, {"id": "obj_15k", "event": "object_break", "target": 15000, "title": "{target} nesne kır", "title_en": "Break {target} objects", "tokens": 100, "reward": {"type": "ench_stones", "amount": 5}}, {"id": "stage_30", "event": "stage_clear", "target": 30, "title": "{target} aşama geç", "title_en": "Clear {target} stages", "tokens": 40}, {"id": "stage_150", "event": "stage_clear", "target": 150, "title": "{target} aşama geç", "title_en": "Clear {target} stages", "tokens": 120, "reward": {"type": "keys", "amount": 2}}, {"id": "boss_3", "event": "boss_win", "target": 3, "title": "{target} boss yen", "title_en": "Defeat {target} bosses", "tokens": 50}, {"id": "boss_15", "event": "boss_win", "target": 15, "title": "{target} boss yen", "title_en": "Defeat {target} bosses", "tokens": 150, "reward": {"type": "premium_chest", "count": 1}}, {"id": "up_30", "event": "item_upgrade", "target": 30, "title": "Eşyalarını {target} kez yükselt", "title_en": "Upgrade your gear {target} times", "tokens": 40, "reward": {"type": "stones", "amount": 20}}, {"id": "up_150", "event": "item_upgrade", "target": 150, "title": "Eşyalarını {target} kez yükselt", "title_en": "Upgrade your gear {target} times", "tokens": 120}, {"id": "tower_5", "event": "tower_floor", "target": 5, "title": "Kulede {target} kat çık", "title_en": "Climb {target} tower floors", "tokens": 50}, {"id": "merge_10", "event": "merge", "target": 10, "title": "{target} eşya birleştir", "title_en": "Merge {target} items", "tokens": 40}, {"id": "skill_300", "event": "skill_cast", "target": 300, "title": "{target} yetenek kullan", "title_en": "Use {target} skills", "tokens": 40}, {"id": "chest_5", "event": "chest_open", "target": 5, "title": "{target} sandık aç", "title_en": "Open {target} chests", "tokens": 40}], "track": [{"tokens": 50, "reward": {"type": "diamonds", "amount": 30}}, {"tokens": 120, "reward": {"type": "stones", "amount": 10}}, {"tokens": 200, "reward": {"type": "keys", "amount": 2}}, {"tokens": 300, "reward": {"type": "coins", "minutes": 60}}, {"tokens": 400, "reward": {"type": "diamonds", "amount": 50}}, {"tokens": 500, "reward": {"type": "ench_stones", "amount": 3}}, {"tokens": 650, "reward": {"type": "premium_chest", "count": 1}}, {"tokens": 800, "reward": {"type": "pet_egg", "amount": 1}}, {"tokens": 1000, "reward": {"type": "bundle", "parts": [{"type": "diamonds", "amount": 100}, {"type": "stones", "amount": 30}]}}, {"tokens": 1200, "reward": {"type": "bundle", "parts": [{"type": "tower_tickets", "amount": 2}, {"type": "ench_stones", "amount": 5}]}}, {"tokens": 1450, "reward": {"type": "premium_chest", "count": 2}}, {"tokens": 1700, "reward": {"type": "diamonds", "amount": 150}}, {"tokens": 2000, "reward": {"type": "bundle", "parts": [{"type": "yellow_chest", "count": 1}, {"type": "pet_egg", "amount": 1}]}}]},
+	empty: { title: "", title_en: "", desc: "", desc_en: "", theme: "xmas", gift_rate: 0.06, gift_tokens: [2, 4], quests: [], track: [] } };
+const SEASON_EVENTS = [["gift_break", "Hediye paketi kır"], ["object_break", "Nesne kır"], ["stage_clear", "Aşama geç"], ["boss_win", "Boss yen"],
+	["item_upgrade", "Eşya yükselt (+)"], ["upgrade_buy", "Coin yükseltmesi al"], ["tower_floor", "Kule katı çık"], ["merge", "Eşya birleştir"],
+	["chest_open", "Sandık aç"], ["skill_cast", "Yetenek kullan"], ["level_up", "Seviye atla"], ["enchant_reroll", "Efsun yenile"],
+	["rune_buy", "Rün al"], ["rebirth", "Yeniden doğ"]];
+const SEASON_REWARDS = [["", "— yok —"], ["diamonds", "Elmas"], ["stones", "Yükseltme Taşı"], ["ench_stones", "Efsun Taşı"], ["keys", "Boss Anahtarı"],
+	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"], ["premium_chest", "Premium Sandık"],
+	["yellow_chest", "Efsanevi Sandık"], ["coins", "Coin (dk kazanç)"], ["boosts", "Bonus (dk)"]];
+let seDraft = null;
+let seId = null;
+function seClone(o) { return JSON.parse(JSON.stringify(o)); }
+function seLocal(d) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); }
+// ödül <-> (tür, miktar): coin = dakika, bonus = dakika (saniyeye çevrilir), sandık = adet
+function seAmt(r) { if (!r) return 0; if (r.type === "coins") return r.minutes; if (r.type === "boosts") return Math.round(r.seconds / 60); return r.count ?? r.amount ?? 0; }
+function seMake(type, n) {
+	n = Number(n) || 0;
+	if (!type || n <= 0) return null;
+	if (type === "coins") return { type, minutes: n };
+	if (type === "boosts") return { type, kinds: ["damage", "speed", "coin"], seconds: n * 60 };
+	if (type === "premium_chest" || type === "yellow_chest") return { type, count: n };
+	return { type, amount: n };
+}
+function seParts(r) { return !r ? [] : r.type === "bundle" ? r.parts : [r]; }
+function seJoin(parts) { parts = parts.filter(Boolean); return parts.length === 0 ? null : parts.length === 1 ? parts[0] : { type: "bundle", parts }; }
+function seSelect(list, val, onch) {
+	const sel = el("select");
+	for (const [v, t] of list) { const o = el("option", null, t); o.value = v; if (v === (val || "")) o.selected = true; sel.append(o); }
+	sel.onchange = () => onch(sel.value); return sel;
+}
+function seInput(type, val, onch, attrs) {
+	const i = el("input"); i.type = type; i.value = val ?? ""; Object.assign(i, attrs || {});
+	i.oninput = () => onch(type === "number" ? Number(i.value) : i.value); return i;
+}
+function seLoad(key) {
+	seDraft = seClone(SEASON_TEMPLATES[key] || SEASON_TEMPLATES.empty);
+	seId = null;
+	const now = new Date(); now.setSeconds(0, 0);
+	$("seStart").value = seLocal(now);
+	$("seEnd").value = seLocal(new Date(now.getTime() + 14 * 86400000));
+	$("seNote").value = "";
+	seFill();
+}
+function seFill() {
+	const d = seDraft;
+	$("seTitle").value = d.title || ""; $("seTitleEn").value = d.title_en || "";
+	$("seDesc").value = d.desc || ""; $("seDescEn").value = d.desc_en || "";
+	$("seTheme").value = d.theme || "xmas";
+	$("seRate").value = Math.round((d.gift_rate ?? 0.06) * 1000) / 10;
+	$("seTokMin").value = (d.gift_tokens || [2, 4])[0]; $("seTokMax").value = (d.gift_tokens || [2, 4])[1];
+	$("seSave").textContent = seId ? "Değişiklikleri kaydet" : "Etkinliği kaydet";
+	seRender();
+}
+function seRender() {
+	const d = seDraft;
+	const qh = el("div", "se-row se-head"); qh.style.padding = "0 9px";
+	for (const t of ["Olay", "Hedef", "Jeton", "Ek ödül", "Miktar", ""]) qh.append(el("span", null, t));
+	$("seQuests").replaceChildren(qh, ...d.quests.map((q, i) => {
+		const box = el("div", "se-q");
+		const row = el("div", "se-row");
+		const row2 = el("div", "se-row2");
+		const r = seParts(q.reward)[0];
+		const del = el("button", "soft-danger", "✕"); del.title = "Görevi sil";
+		del.onclick = () => { d.quests.splice(i, 1); seRender(); };
+		row2.append(seInput("text", q.title, (v) => q.title = v, { maxLength: 60, placeholder: "Başlık (Türkçe)" }),
+			seInput("text", q.title_en, (v) => q.title_en = v, { maxLength: 60, placeholder: "Başlık (İngilizce)" }));
+		row.append(seSelect(SEASON_EVENTS, q.event, (v) => { q.event = v; if (v !== "object_break") delete q.types; }),
+			seInput("number", q.target, (v) => q.target = v, { min: 1 }),
+			seInput("number", q.tokens, (v) => { q.tokens = v; sePreview(); }, { min: 0 }),
+			seSelect(SEASON_REWARDS, r && r.type, (v) => { q.reward = seMake(v, seAmt(r) || 1); if (!q.reward) delete q.reward; seRender(); }),
+			seInput("number", seAmt(r) || "", (v) => { if (r) { q.reward = seMake(r.type, v); if (!q.reward) delete q.reward; } }, { min: 1 }),
+			del);
+		box.append(row, row2);
+		return box;
+	}));
+	const sh = el("div", "se-step se-head");
+	for (const t of ["Jeton", "Ödül", "Miktar", "2. ödül", "Miktar", ""]) sh.append(el("span", null, t));
+	$("seTrack").replaceChildren(sh, ...d.track.map((s, i) => {
+		const row = el("div", "se-step");
+		const [a, b] = seParts(s.reward);
+		const set = (k, type, n) => { const ps = seParts(s.reward).slice(); ps[k] = seMake(type, n); s.reward = seJoin(ps) || { type: "diamonds", amount: 10 }; };
+		const del = el("button", "soft-danger", "✕"); del.title = "Basamağı sil";
+		del.onclick = () => { d.track.splice(i, 1); seRender(); };
+		row.append(seInput("number", s.tokens, (v) => { s.tokens = v; sePreview(); }, { min: 1 }),
+			seSelect(SEASON_REWARDS.slice(1), a && a.type, (v) => { set(0, v, seAmt(a) || 1); seRender(); }),
+			seInput("number", seAmt(a) || "", (v) => set(0, a.type, v), { min: 1 }),
+			seSelect(SEASON_REWARDS, b && b.type, (v) => { set(1, v, seAmt(b) || 1); seRender(); }),
+			seInput("number", seAmt(b) || "", (v) => { if (b) set(1, b.type, v); }, { min: 1 }),
+			del);
+		return row;
+	}));
+	sePreview();
+}
+function sePreview() {
+	const d = seDraft;
+	const qTok = d.quests.reduce((a, q) => a + (Number(q.tokens) || 0), 0);
+	const last = d.track.length ? Number(d.track[d.track.length - 1].tokens) : 0;
+	const pill = el("div", "pill"); pill.style.setProperty("--c", "#e83b3b");
+	const txt = el("div"); txt.append(el("small", null, "GÖREVLİ ETKİNLİK"), el("b", null, $("seTitle").value || "(ad yok)"));
+	const box = el("div", "ev-icon"); box.style.setProperty("--c", "#e83b3b");
+	const img = el("img", "px"); img.src = SEASON_ICON; box.append(img);
+	pill.append(box, txt);
+	const note = el("div", "muted small"); note.style.flex = "1 1 200px";
+	note.append(el("div", null, `${d.quests.length} görev, görevlerden toplam ${qTok} jeton. Ödül yolu ${d.track.length} basamak, son basamak ${last} jeton.`),
+		el("div", null, last > qTok ? `Yolun sonuna varmak için ${last - qTok} jeton hediye paketlerinden gelmeli (paket başı ${$("seTokMin").value}-${$("seTokMax").value}).` : "Görevler tek başına yolun sonuna yetiyor."));
+	$("sePreview").replaceChildren(pill, note);
+}
+function seCollect() {
+	const d = seDraft;
+	d.title = $("seTitle").value.trim(); d.title_en = $("seTitleEn").value.trim();
+	d.desc = $("seDesc").value.trim(); d.desc_en = $("seDescEn").value.trim();
+	d.theme = $("seTheme").value;
+	d.gift_rate = Math.max(0, Math.min(20, Number($("seRate").value) || 0)) / 100;
+	d.gift_tokens = [Number($("seTokMin").value) || 0, Math.max(Number($("seTokMin").value) || 0, Number($("seTokMax").value) || 0)];
+	d.quests.forEach((q, i) => { if (!q.id) q.id = "q" + Date.now().toString(36) + i; });
+	d.track.sort((a, b) => a.tokens - b.tokens);
+	return d;
+}
+for (const id of ["seTitle", "seTokMin", "seTokMax"]) $(id).oninput = () => sePreview();
+$("seLoad").onclick = () => seLoad($("seTpl").value);
+$("seAddQ").onclick = () => { seDraft.quests.push({ id: "", event: "gift_break", target: 10, title: "{target} hediye paketi kır", title_en: "Break {target} gift boxes", tokens: 20 }); seRender(); };
+$("seAddS").onclick = () => { const l = seDraft.track[seDraft.track.length - 1]; seDraft.track.push({ tokens: (l ? Number(l.tokens) : 0) + 100, reward: { type: "diamonds", amount: 50 } }); seRender(); };
+$("seSave").onclick = async () => {
+	const d = seCollect();
+	if (!d.title) return say("seMsg", "Etkinliğin adı boş olamaz.", "err");
+	if (!d.quests.length && !d.track.length) return say("seMsg", "En az bir görev ya da ödül basamağı ekle.", "err");
+	const bad = d.quests.find((q) => !q.title || !(q.target >= 1) || (!(q.tokens > 0) && !q.reward));
+	if (bad) return say("seMsg", "Her görevin başlığı, hedefi ve ödülü (jeton ya da ek ödül) olmalı.", "err");
+	const start = new Date($("seStart").value), end = new Date($("seEnd").value);
+	if (!(end > start)) return say("seMsg", "Bitiş başlangıçtan sonra olmalı.", "err");
+	try {
+		const r = await rpc("admin_event_save", { p_id: seId, p_kind: "season", p_starts: start.toISOString(), p_ends: end.toISOString(),
+			p_params: d, p_note: $("seNote").value || null });
+		if (!r.ok) return say("seMsg", r.error === "bad_kind_or_params" ? "Sunucu görevli etkinliği tanımıyor: supabase/migrations/0018_season_event.sql SQL Editor'da çalıştırılmalı." : errText(r), "err");
+		say("seMsg", "");
+		toast(`${d.title} kaydedildi: ${fmt(start)} – ${fmt(end)}`, "good");
+		seId = r.id; $("seSave").textContent = "Değişiklikleri kaydet";
+		loadEvents();
+	} catch (e) { say("seMsg", e.message, "err"); }
+};
+function seEdit(e) {
+	seDraft = seClone(e.params || SEASON_TEMPLATES.empty);
+	seDraft.quests = seDraft.quests || []; seDraft.track = seDraft.track || [];
+	seId = e.id;
+	$("seStart").value = seLocal(new Date(e.starts_at)); $("seEnd").value = seLocal(new Date(e.ends_at));
+	$("seNote").value = e.note || "";
+	seFill();
+	$("seasonCard").scrollIntoView({ behavior: "smooth" });
+}
+seLoad("xmas");
 
 // --- oyuncular ---
 $("qBtn").onclick = searchPlayers;
@@ -1078,7 +1280,7 @@ $("resetBtn").onclick = async () => {
 $("refreshLog").onclick = () => loadLog();
 function logDetail(a) {
 	const d = a.detail || {};
-	if (a.action === "event_save") return `${evTitle(d.kind, (d.params || {})[KINDS[d.kind] ? KINDS[d.kind].param : "mult"] ?? "")} · ${fmt(d.starts)} – ${fmt(d.ends)}`;
+	if (a.action === "event_save") return `${evTitle(d.kind, (d.params || {})[KINDS[d.kind] ? KINDS[d.kind].param : "mult"] ?? "", d)} · ${fmt(d.starts)} – ${fmt(d.ends)}`;
 	if (a.action === "setting_set") return `${d.key} = ${d.value}`;
 	if (a.action === "word_add" || a.action === "word_remove") return `${d.word} (${d.mode})`;
 	return null;
