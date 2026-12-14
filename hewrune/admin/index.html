@@ -97,6 +97,12 @@ textarea { width: 100%; min-height: 70px; resize: vertical; font: inherit; color
 .se-step { display: grid; grid-template-columns: 80px minmax(110px, 1fr) 70px minmax(110px, 1fr) 70px 34px; gap: 6px; align-items: center; margin-top: 6px; }
 .se-row input, .se-row select, .se-row2 input, .se-step input, .se-step select { padding: 7px 8px; font-size: 13px; }
 .se-head { color: var(--muted); font-size: 12px; }
+.se-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.se-sum > div { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.se-sum h3 { margin: 0 0 6px; font-size: 14px; }
+.se-sum ol, .se-sum ul { margin: 0; padding-left: 20px; line-height: 1.7; font-size: 13px; }
+.se-adv > summary { cursor: pointer; font-weight: 700; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; color: var(--muted); }
+.se-adv[open] > summary { color: var(--text); margin-bottom: 8px; }
 @media (max-width: 560px) { .se-row, .se-step, .se-row2 { grid-template-columns: 1fr 1fr; } }
 .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .ev-card { text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--line); min-height: 150px; }
@@ -310,10 +316,28 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 			<div class="page-head"><div><h1>Etkinlikler</h1><p>Başlat, planla, bitir</p></div></div>
 			<div class="card" id="seasonCard">
 				<h2>Görevli etkinlik (Yılbaşı vb.)</h2>
-				<p class="sub">Oyunda Menü &gt; Etkinlikler'de kendi penceresiyle açılır: haritada hediye paketleri çıkar, kırınca jeton (kar tanesi) düşer; etkinlik görevleri ve jetonla açılan ödül yolu olur. Build gerekmez.</p>
+				<p class="sub">Hazır Yılbaşı etkinliği: haritada hediye paketleri çıkar, kırınca kar tanesi düşer; görevleri yapan ve kar tanesi biriktiren oyuncu ödül alır. <b>Yapman gereken tek şey: başlangıç ve bitiş tarihini seç, Kaydet'e bas.</b> Aşağıdaki görev ve ödüller hazır, dokunman gerekmez. Build gerekmez.</p>
+				<div class="row">
+					<div><label for="seStart">Başlangıç</label><input id="seStart" type="datetime-local"></div>
+					<div><label for="seEnd">Bitiş (en çok 31 gün)</label><input id="seEnd" type="datetime-local"></div>
+					<div><label for="seNote">Not (yalnız panelde)</label><input id="seNote" maxlength="200"></div>
+				</div>
+				<p class="sub" style="margin-top:18px">Oyuncu ne yapar, ne kazanır</p>
+				<div id="seSummary" class="se-sum"></div>
+				<div class="preview" id="sePreview" style="margin-top:16px"></div>
+				<div class="row" style="margin-top:16px;align-items:center">
+					<p class="muted small" style="margin:0;flex:3 1 260px">Yalnız 1.0.7 ve sonrasını yükleyen oyuncular görür; mağaza onayından sonra başlat. Oyuncular oyunu açınca ya da en geç 10 dakika içinde görür, ilk görüşte ana ekranda duyurulur. Yeni bir görevli etkinlik başlayınca kar taneleri sıfırdan başlar.</p>
+					<button class="primary fit" id="seSave">Etkinliği kaydet</button>
+				</div>
+				<details class="se-adv" style="margin-top:18px">
+					<summary>Ayrıntılı ayarlar: ad, açıklama, görevler, ödüller (isteğe bağlı)</summary>
 				<div class="row">
 					<div><label for="seTpl">Şablon</label><select id="seTpl"><option value="xmas">Yılbaşı Şenliği</option><option value="empty">Boş</option></select></div>
 					<button class="fit" id="seLoad">Şablonu yükle</button>
+				</div>
+				<div class="row">
+					<div><label for="seTitle">Ad (Türkçe)</label><input id="seTitle" maxlength="40"></div>
+					<div><label for="seTitleEn">Ad (İngilizce)</label><input id="seTitleEn" maxlength="40"></div>
 				</div>
 				<div class="row">
 					<div><label for="seTitle">Ad (Türkçe)</label><input id="seTitle" maxlength="40"></div>
@@ -329,22 +353,13 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 					<div><label for="seTokMin">Paket başı jeton (en az)</label><input id="seTokMin" type="number" min="0" max="100"></div>
 					<div><label for="seTokMax">Paket başı jeton (en çok)</label><input id="seTokMax" type="number" min="0" max="100"></div>
 				</div>
-				<div class="row">
-					<div><label for="seStart">Başlangıç</label><input id="seStart" type="datetime-local"></div>
-					<div><label for="seEnd">Bitiş (en çok 31 gün)</label><input id="seEnd" type="datetime-local"></div>
-					<div><label for="seNote">Not (yalnız panelde)</label><input id="seNote" maxlength="200"></div>
-				</div>
 				<p class="sub" style="margin-top:20px">Etkinlik görevleri <span class="muted small">(başlıkta {target} hedef sayısıyla değişir)</span></p>
 				<div id="seQuests"></div>
 				<button class="fit" id="seAddQ" style="margin-top:8px">+ Görev ekle</button>
 				<p class="sub" style="margin-top:20px">Ödül yolu <span class="muted small">(toplam kazanılan jetona göre açılır; artan sırada)</span></p>
 				<div id="seTrack"></div>
 				<button class="fit" id="seAddS" style="margin-top:8px">+ Basamak ekle</button>
-				<div class="preview" id="sePreview" style="margin-top:16px"></div>
-				<div class="row" style="margin-top:16px;align-items:center">
-					<p class="muted small" style="margin:0;flex:3 1 260px">Oyuncular oyunu açınca ya da en geç 10 dakika içinde görür; ilk görüşte ana ekranda duyurulur. Çarpan etkinlikleriyle (Altın Yağmuru vb.) aynı anda sürebilir. Yeni bir görevli etkinlik başlayınca jetonlar sıfırdan başlar.</p>
-					<button class="primary fit" id="seSave">Etkinliği kaydet</button>
-				</div>
+				</details>
 				<div class="msg" id="seMsg"></div>
 			</div>
 			<div class="card">
@@ -965,7 +980,7 @@ function seRender() {
 		row2.append(seInput("text", q.title, (v) => q.title = v, { maxLength: 60, placeholder: "Başlık (Türkçe)" }),
 			seInput("text", q.title_en, (v) => q.title_en = v, { maxLength: 60, placeholder: "Başlık (İngilizce)" }));
 		row.append(seSelect(SEASON_EVENTS, q.event, (v) => { q.event = v; if (v !== "object_break") delete q.types; }),
-			seInput("number", q.target, (v) => q.target = v, { min: 1 }),
+			seInput("number", q.target, (v) => { q.target = v; sePreview(); }, { min: 1 }),
 			seInput("number", q.tokens, (v) => { q.tokens = v; sePreview(); }, { min: 0 }),
 			seSelect(SEASON_REWARDS, r && r.type, (v) => { q.reward = seMake(v, seAmt(r) || 1); if (!q.reward) delete q.reward; seRender(); }),
 			seInput("number", seAmt(r) || "", (v) => { if (r) { q.reward = seMake(r.type, v); if (!q.reward) delete q.reward; } }, { min: 1 }),
@@ -983,7 +998,7 @@ function seRender() {
 		del.onclick = () => { d.track.splice(i, 1); seRender(); };
 		row.append(seInput("number", s.tokens, (v) => { s.tokens = v; sePreview(); }, { min: 1 }),
 			seSelect(SEASON_REWARDS.slice(1), a && a.type, (v) => { set(0, v, seAmt(a) || 1); seRender(); }),
-			seInput("number", seAmt(a) || "", (v) => set(0, a.type, v), { min: 1 }),
+			seInput("number", seAmt(a) || "", (v) => { set(0, a.type, v); sePreview(); }, { min: 1 }),
 			seSelect(SEASON_REWARDS, b && b.type, (v) => { set(1, v, seAmt(b) || 1); seRender(); }),
 			seInput("number", seAmt(b) || "", (v) => { if (b) set(1, b.type, v); }, { min: 1 }),
 			del);
@@ -991,7 +1006,36 @@ function seRender() {
 	}));
 	sePreview();
 }
+function seRwText(r) {
+	return seParts(r).map((p) => {
+		const n = SEASON_REWARDS.find((x) => x[0] === p.type);
+		const name = n ? n[1] : p.type;
+		if (p.type === "coins") return `${p.minutes} dakikalık coin`;
+		if (p.type === "boosts") return `${Math.round(p.seconds / 60)} dk bonus`;
+		return `${p.count ?? p.amount} ${name}`;
+	}).join(" + ");
+}
+function seSummary() {
+	const d = seDraft;
+	const q = el("div"); q.append(el("h3", null, "Görevler (yapınca kar tanesi verir)"));
+	const ql = el("ul");
+	for (const x of d.quests) {
+		const t = (x.title || "").replace("{target}", Number(x.target).toLocaleString("tr-TR"));
+		let w = x.tokens > 0 ? `${x.tokens} kar tanesi` : "";
+		if (x.reward) w += (w ? " + " : "") + seRwText(x.reward);
+		ql.append(el("li", null, `${t} → ${w}`));
+	}
+	if (!d.quests.length) ql.append(el("li", null, "Görev yok"));
+	q.append(ql);
+	const t = el("div"); t.append(el("h3", null, "Ödül yolu (kar tanesi biriktikçe açılır)"));
+	const tl = el("ul");
+	for (const s of d.track) tl.append(el("li", null, `${s.tokens} kar tanesi → ${seRwText(s.reward)}`));
+	if (!d.track.length) tl.append(el("li", null, "Ödül yok"));
+	t.append(tl);
+	$("seSummary").replaceChildren(q, t);
+}
 function sePreview() {
+	seSummary();
 	const d = seDraft;
 	const qTok = d.quests.reduce((a, q) => a + (Number(q.tokens) || 0), 0);
 	const last = d.track.length ? Number(d.track[d.track.length - 1].tokens) : 0;
@@ -1001,8 +1045,8 @@ function sePreview() {
 	const img = el("img", "px"); img.src = SEASON_ICON; box.append(img);
 	pill.append(box, txt);
 	const note = el("div", "muted small"); note.style.flex = "1 1 200px";
-	note.append(el("div", null, `${d.quests.length} görev, görevlerden toplam ${qTok} jeton. Ödül yolu ${d.track.length} basamak, son basamak ${last} jeton.`),
-		el("div", null, last > qTok ? `Yolun sonuna varmak için ${last - qTok} jeton hediye paketlerinden gelmeli (paket başı ${$("seTokMin").value}-${$("seTokMax").value}).` : "Görevler tek başına yolun sonuna yetiyor."));
+	note.append(el("div", null, `${d.quests.length} görev, görevlerden toplam ${qTok} kar tanesi. Ödül yolu ${d.track.length} basamak, son basamak ${last} kar tanesi.`),
+		el("div", null, last > qTok ? `Yolun sonuna varmak için ${last - qTok} kar tanesi hediye paketlerinden gelmeli (paket başı ${$("seTokMin").value}-${$("seTokMax").value}).` : "Görevler tek başına yolun sonuna yetiyor."));
 	$("sePreview").replaceChildren(pill, note);
 }
 function seCollect() {
