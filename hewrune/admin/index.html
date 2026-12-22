@@ -882,7 +882,7 @@ async function loadStats() {
 			card("Geri geliyorlar mı", "Son 30 günde kaydolanlardan, kayıttan tam o kadar gün sonra oyunu açanlar", hbars(ret), "Henüz yeterli veri yok."),
 			card("Hangi reklamlar izleniyor", `Son ${n} gün, oyundaki yerine göre`, hbars((d.ad_places || []).slice(0, 8).map((a) => [AD_NAMES[a.key] || a.key, a.count, `${num(a.count)} · ${a.users} oyuncu`])), "Bu aralıkta reklam yok."),
 			card("Telefon", "Bütün oyuncular", hbars(Object.entries(d.platforms || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k === "iOS" ? "iPhone" : k, v])), "Veri yok."),
-			card("Oyun sürümü", "Son 7 günde girenler", hbars((d.versions || []).slice(0, 6).map((v) => [v.version, v.count])), "Son 7 günde giren yok."));
+			card("Oyun sürümü", "Son 7 günde girenler. Şu anki sürümler numarasını doğru göndermiyor; sonraki sürümle dolacak.", hbars((d.versions || []).slice(0, 6).map((v) => [verName(v.version), v.count])), "Son 7 günde giren yok."));
 	} catch (e) { $("dashMsg").textContent = /admin_dashboard/.test(e.message) ? "Yeni özet için supabase/migrations/0022_admin_insights.sql çalıştırılmalı." : e.message; $("dashMsg").classList.remove("hidden"); }
 	loadLiveNow();
 }
@@ -1266,7 +1266,7 @@ function playerItem(p) {
 		}).join(" · ");
 	const facts = (...list) => { const f = el("div", "facts"); list.filter(Boolean).forEach(([k, v]) => { const x = el("span", null, k + " "); x.append(el("b", null, v)); f.append(x); }); g.append(f); };
 	facts(["Son giriş", ago(p.last_seen_at)], ["Kayıt", fmt(p.created_at)], ["Oynama", p.play_seconds > 0 ? dur(p.play_seconds) : "-"], ["Oturum", num(p.sessions)], ["Reklam", num(p.ads)]);
-	g.append(el("div", "meta", [scoreText || "Skor yok", p.platform === "iOS" ? "iPhone" : p.platform, p.app_version].filter(Boolean).join(" · ")));
+	g.append(el("div", "meta", [scoreText || "Skor yok", p.platform === "iOS" ? "iPhone" : p.platform, p.app_version === "1.0.0" ? "" : p.app_version].filter(Boolean).join(" · ")));
 	if (p.reason) g.append(el("div", "meta", "Sebep: " + p.reason));
 	const a = el("div", "actions");
 	// 2026-11-20: satırda yalnız ana işlemler; diğerleri "⋯" menüsünde (panel karışık görünüyordu)
@@ -1327,7 +1327,11 @@ function big(v) {
 	return num(n);
 }
 const AD_NAMES = { boss: "Boss", speed: "Hız", offline: "Çevrimdışı", rebirth: "Doğuş", tower_floor: "Kule katı", free_chest: "Bedava sandık",
-	diamonds: "Elmas", egg: "Yumurta", boost: "Bonus", chest: "Sandık" };
+	diamonds: "Elmas", egg: "Yumurta", boost: "Bonus", chest: "Sandık", boost_multi: "Çoklu Vuruş", boost_speed: "Hızlı Saldırı", boost_damage: "2x Güç", boost_coin: "2x Para",
+	boss_key: "Boss Anahtarı", tower_ticket: "Kule bileti", egg_speed: "Kuluçka hızlandırma", extra_time: "Ek süre", store: "20 elmas", level_reward: "Seviye ödülü", dungeon_entry: "Zindan hakkı",
+	world_entry: "Dünya Bossu hakkı", expedition: "Sefer ödülü", expedition_entry: "Sefer hakkı", expedition_revive: "Sefere devam", expedition_reroll: "Sefer güçlerini yenileme" };
+// 2026-12-22'ye kadarki bütün sürümler (iOS 48, Android 12 dahil) sunucuya sabit "1.0.0" yazıyor
+const verName = (v) => !v || v === "1.0.0" ? "Bilinmiyor" : v;
 function table(headers, rows) {
 	const w = el("div", "tbl-wrap"), t = el("table", "tbl"), hr = el("tr");
 	headers.forEach((h) => hr.append(el("th", null, h)));
