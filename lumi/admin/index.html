@@ -5,173 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lumi Admin</title>
-<!-- 2026-11-26: Sade panel (Feridun: "çok karışık, hiçbir şey anlamadım, daha profesyonel olsun").
+<!-- 2026-12-24: Hewrune görünüşü (Feridun: "Lumi panelini de Hewrune paneline benzetelim"): yan menü, koyu tema, sayfalar, oyuncu kartı ve ayrıntı penceresi.
      Kaynak: lumi/docs/admin/index.html; yayın: hexlume-software/lumi/admin/.
-     Veri: lumi/supabase/migrations/0003_dashboard.sql (admin_lumi_dash; her istek sunucuda lumi_require_admin ile denetlenir).
-     Giriş kodu önceki panelden aynen alındı. Veriler yalnız textContent ile yazılır. -->
+     Veri: supabase/migrations/0003_dashboard.sql + 0004_panel_detay.sql (admin_lumi_dash, admin_lumi_player; her istek sunucuda lumi_require_admin ile denetlenir).
+     Giriş kodu önceki panelden aynen alındı. Veriler yalnız textContent ile yazılır; uydurma veri yok. -->
+<link rel="icon" href="data:image/jpeg;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-	--bg: #f6f7f9; --card: #fff; --line: #e4e7ec; --line2: #d0d5dd;
-	--text: #101828; --muted: #5d6676; --dim: #8a93a3;
-	--blue: #2f6fed; --blue2: #b9cdf9; --green: #12805c; --red: #c4320a; --amber: #b54708;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
-button:hover { background: #f2f4f7; }
-button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
-button.primary:hover { background: #2559c9; }
-button.link { border: 0; background: none; color: var(--blue); padding: 0; }
-input { font: inherit; color: var(--text); background: #fff; border: 1px solid var(--line2); border-radius: 8px; padding: 9px 11px; width: 100%; }
-input:focus { outline: 2px solid var(--blue2); border-color: var(--blue); }
-label { display: block; color: var(--muted); font-size: 14px; margin: 14px 0 6px; }
-.hidden { display: none !important; }
-.msg { min-height: 20px; margin-top: 10px; font-size: 14px; }
-.msg.err { color: var(--red); }
-
-#login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-.login-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
-.login-card h1 { margin: 0 0 2px; font-size: 22px; }
-
-main { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
-.top h1 { font-size: 24px; margin: 0; }
-.top .right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.who { color: var(--muted); font-size: 14px; }
-.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; background: #fff; }
-.seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line2); padding: 7px 12px; }
-.seg button:last-child { border-right: 0; }
-.seg button.on { background: var(--text); color: #fff; }
-.lead { color: var(--muted); margin: 0 0 20px; }
-
-.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
-.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-.kpi .t { font-size: 14px; color: var(--muted); }
-.kpi .v { font-size: 30px; font-weight: 650; line-height: 1.2; margin: 4px 0; font-variant-numeric: tabular-nums; }
-.kpi .s { font-size: 13px; color: var(--muted); }
-
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-.card h2 { font-size: 17px; margin: 0; }
-.card .sub { color: var(--muted); font-size: 14px; margin: 2px 0 16px; }
-.say { background: #f2f6ff; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grid2 > .card { margin-bottom: 0; }
-.empty { color: var(--dim); padding: 18px 0; }
-
-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-th { text-align: left; font-weight: 600; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th.n, td.n { text-align: right; }
-th.sort { cursor: pointer; }
-th.sort:hover { color: var(--text); }
-td { padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-tr:last-child td { border-bottom: 0; }
-.wrap { overflow-x: auto; }
-.tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 99px; background: #f2f4f7; color: var(--muted); }
-.tag.buy { background: #e7f6ef; color: var(--green); }
-
-.hbar { display: grid; grid-template-columns: 130px 1fr 110px; align-items: center; gap: 10px; margin: 7px 0; font-size: 14px; }
-.hbar .track { height: 12px; background: #f2f4f7; border-radius: 6px; overflow: hidden; }
-.hbar .fill { height: 100%; background: var(--blue); border-radius: 6px; }
-.hbar .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rate { display: inline-flex; align-items: center; gap: 8px; }
-.rate .track { width: 70px; height: 8px; background: #f2f4f7; border-radius: 4px; overflow: hidden; }
-.rate .fill { height: 100%; border-radius: 4px; }
-
-.chart { position: relative; }
-.chart svg { display: block; width: 100%; height: 220px; }
-.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-#tip { position: fixed; pointer-events: none; background: var(--text); color: #fff; font-size: 13px; padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; z-index: 20; }
-.foot { color: var(--dim); font-size: 13px; margin-top: 8px; }
-
-@media (max-width: 900px) {
-	.kpis { grid-template-columns: repeat(2, 1fr); }
-	.kpis .kpi:last-child { grid-column: 1 / -1; }
-	.grid2 { grid-template-columns: 1fr; }
-	main { padding: 16px 14px 48px; }
-	.hbar { grid-template-columns: 100px 1fr 90px; }
-}
+:root { --bg:#0b0c0f; --bg2:#101216; --panel:#13151a; --panel2:#181b21; --panel3:#20242c; --line:#23272f; --line2:#2e333d; --text:#e8eaef; --muted:#9097a3; --dim:#7c8492;
+	--accent:#6d8bff; --good:#34c38f; --bad:#ef5b5b; --gold:#e6b450; }
+* { box-sizing:border-box; } html, body { margin:0; }
+body { background:var(--bg); color:var(--text); font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh; }
+h1, h2 { letter-spacing:-.01em; }
+button { font:inherit; font-weight:550; color:var(--text); background:var(--panel2); border:1px solid var(--line2); border-radius:8px; padding:7px 13px; cursor:pointer; }
+button:hover { border-color:#3a404c; background:var(--panel3); }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+button.ghost { background:transparent; border-color:transparent; color:var(--muted); } button.ghost:hover { color:var(--text); background:var(--panel2); }
+input, select { font:inherit; color:var(--text); background:var(--bg2); border:1px solid var(--line2); border-radius:8px; padding:9px 11px; width:100%; }
+input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(109,139,255,.2); }
+label { display:block; color:var(--muted); font-size:13px; margin:14px 0 6px; }
+.hidden { display:none !important; }
+.msg { font-size:14px; margin:10px 0; min-height:0; } .msg.err { color:#ff9d8a; }
+#login { min-height:100vh; display:grid; place-items:center; padding:16px; }
+.login-card { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:28px; }
+.login-card h1 { margin:0; font-size:22px; } .logo { display:flex; align-items:center; gap:12px; margin-bottom:12px; } .logo img { width:44px; border-radius:10px; }
+.shell { display:grid; grid-template-columns:230px minmax(0,1fr); min-height:100vh; }
+aside { background:var(--bg2); border-right:1px solid var(--line); padding:18px 12px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; min-width:0; }
+.brand { display:flex; align-items:center; gap:9px; font-size:15px; white-space:nowrap; font-weight:650; padding:0 8px 16px; } .brand img { width:30px; border-radius:8px; }
+.brand small { font-size:11px; font-weight:600; color:var(--muted); background:var(--panel3); border:1px solid var(--line2); padding:1px 8px; border-radius:99px; }
+#tabs { display:flex; flex-direction:column; gap:2px; min-width:0; }
+#tabs button { display:flex; align-items:center; gap:10px; text-align:left; background:transparent; border-color:transparent; color:var(--muted); font-weight:500; padding:8px 10px; }
+#tabs button svg { width:17px; height:17px; flex:none; } #tabs button:hover { color:var(--text); background:var(--panel); }
+#tabs button.on { color:var(--text); background:var(--panel3); } #tabs button.on svg { color:var(--accent); }
+.side-foot { margin-top:auto; border-top:1px solid var(--line); padding:14px 8px 0; } #who { font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:8px; }
+main { padding:28px 36px 60px; max-width:1160px; width:100%; min-width:0; }
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+.page-head h1 { font-size:22px; font-weight:650; margin:0; } .page-head p { margin:2px 0 0; color:var(--muted); font-size:13px; }
+.tools { display:flex; gap:8px; } .tools select { width:auto; }
+.notice { border:1px solid rgba(230,180,80,.4); color:#f0cf8a; border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:13.5px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:18px; min-width:0; }
+.card h2 { font-size:15px; font-weight:650; margin:0 0 2px; } .sub { color:var(--muted); font-size:13px; margin:0 0 12px; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.stat span { color:var(--muted); font-size:13px; } .stat b { display:block; font-size:24px; font-weight:650; line-height:1.25; font-variant-numeric:tabular-nums; } .stat small { display:block; color:var(--dim); font-size:12px; margin-top:3px; } .stat small.up { color:#8fe3c2; } .stat small.down { color:#f3a7a7; }
+.two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr)); gap:18px; margin-bottom:18px; } .two > .card { margin:0; }
+.chead { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; } .seg { display:flex; flex-wrap:wrap; gap:6px; } .seg button { padding:5px 12px; font-size:13px; color:var(--muted); } .seg button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.chart { display:flex; align-items:flex-end; gap:4px; height:170px; margin-top:14px; }
+.col { flex:1 1 0; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; font-size:11px; color:var(--muted); }
+.bar { width:100%; max-width:34px; border-radius:4px 4px 0 0; background:var(--accent); min-height:2px; } .col.today .bar { background:var(--good); } .col.zero .bar { background:var(--line2); }
+.day { color:var(--dim); white-space:nowrap; } .day.h { visibility:hidden; }
+.hbar { display:grid; grid-template-columns:minmax(90px,150px) 1fr auto; gap:10px; align-items:center; font-size:13px; margin:8px 0; } .hbar i { display:block; height:8px; border-radius:4px; background:var(--accent); } .hbar span:last-child { color:var(--muted); font-variant-numeric:tabular-nums; }
+.wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+th { text-align:left; color:var(--dim); font-weight:600; font-size:12px; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; } td { padding:8px; border-bottom:1px solid var(--line); white-space:nowrap; } tr:last-child td { border-bottom:0; } tbody tr:hover td { background:var(--panel2); } .n { text-align:right; }
+.badge { font-size:11px; font-weight:600; padding:1px 8px; border-radius:99px; border:1px solid var(--line2); color:var(--muted); } .badge.buyer { border-color:var(--good); color:#a6f0c6; }
+.filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; } .filters button { padding:5px 12px; font-size:13px; border-radius:99px; color:var(--muted); } .filters button.on { background:var(--text); color:var(--bg); border-color:var(--text); }
+.empty { text-align:center; color:var(--muted); padding:26px 10px; } .more { width:100%; margin-top:12px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .row input, .row select { flex:1 1 200px; width:auto; }
+.list-item { display:flex; gap:14px; align-items:flex-start; padding:14px 16px; border-radius:10px; background:var(--panel); border:1px solid var(--line); margin-top:10px; position:relative; cursor:pointer; }
+.list-item::before { content:""; position:absolute; left:-1px; top:12px; bottom:12px; width:3px; border-radius:3px; background:var(--c, var(--line2)); }
+.list-item:hover { border-color:var(--line2); background:var(--panel2); }
+.list-item .grow { flex:1 1 auto; min-width:0; } .list-item .top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center; } .list-item .top b { font-size:14px; font-weight:650; }
+.meta { color:var(--muted); font-size:12.5px; } .facts { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:6px; font-size:13px; color:var(--muted); } .facts b { color:var(--text); font-weight:600; }
+.avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:14px; background:var(--panel3); color:var(--muted); flex:none; }
+.list-item .badge { margin-left:8px; vertical-align:middle; } .badge.on-now { border-color:var(--good); color:#a6f0c6; } .badge.new { border-color:var(--accent); color:#b6c6ff; } .badge.test { border-color:var(--gold); color:#f0cf8a; } .badge.gone { color:var(--dim); }
+.link { background:none; border:0; padding:0; color:var(--text); font-weight:600; border-radius:0; } .link:hover { background:none; text-decoration:underline; }
+.note { color:var(--muted); font-size:13px; margin-top:10px; }
+#inspect { position:fixed; inset:0; background:rgba(5,6,8,.72); backdrop-filter:blur(4px); z-index:35; overflow-y:auto; padding:24px 16px; }
+#inspect .box { max-width:880px; margin:0 auto; background:var(--bg2); border:1px solid var(--line2); border-radius:14px; padding:22px; }
+#inspect .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; } #inspect .head h2 { margin:0; font-size:22px; }
+#inspect .stats { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); } #inspect .stat b { font-size:20px; } #inspect .card { margin-top:14px; margin-bottom:0; }
+.rate { display:inline-block; width:70px; height:8px; border-radius:4px; background:var(--panel3); margin-right:8px; overflow:hidden; } .rate i { display:block; height:100%; }
+@media (max-width:1000px) { .stats { grid-template-columns:1fr 1fr; } }
+@media (max-width:820px) { .shell { grid-template-columns:minmax(0,1fr); align-content:start; } aside { height:auto; z-index:10; flex-direction:row; align-items:center; padding:10px 12px; gap:8px; border-right:0; border-bottom:1px solid var(--line); }
+	.brand { padding:0; } .brand span, .brand small, #who { display:none; } #tabs { flex-direction:row; overflow-x:auto; flex:1; scrollbar-width:none; } #tabs button { flex:none; } #tabs button span { display:none; } #tabs button.on span { display:inline; } .side-foot { margin:0; border:0; padding:0; } main { padding:18px 16px 50px; } }
+@media (max-width:560px) { .chart { gap:2px; } .card { padding:16px 14px; } .list-item { padding:12px; gap:10px; } .avatar { display:none; } #inspect { padding:0; } #inspect .box { border-radius:0; min-height:100%; padding:16px; } }
+.say { background:rgba(109,139,255,.1); border:1px solid rgba(109,139,255,.25); border-radius:8px; padding:9px 12px; font-size:13.5px; margin-bottom:12px; }
 </style>
+
 </head>
 <body>
-
-<section id="login">
-	<div class="login-card">
-		<h1>Lumi</h1><div style="color:var(--muted)">Yönetim paneli</div>
-		<label for="email">E-posta</label>
-		<input id="email" type="email" autocomplete="username">
-		<label for="password">Şifre</label>
-		<input id="password" type="password" autocomplete="current-password">
-		<div style="margin-top:18px"><button class="primary" id="loginBtn" style="width:100%">Giriş yap</button></div>
-		<div style="margin-top:10px"><button id="linkBtn" style="width:100%">Şifresiz: e-postama giriş linki gönder</button></div>
-		<div class="msg" id="loginMsg"></div>
-	</div>
-</section>
-
-<div id="app" class="hidden">
-<main>
-	<div class="top">
-		<h1>Lumi</h1>
-		<div class="right">
-			<div class="seg" id="range"><button data-d="1">Bugün</button><button data-d="7">7 gün</button><button data-d="14" class="on">14 gün</button><button data-d="30">30 gün</button><button data-d="90">90 gün</button></div>
-			<button id="refresh">Yenile</button>
-			<span class="who" id="who"></span>
-			<button id="logout">Çıkış</button>
-		</div>
-	</div>
-	<p class="lead" id="lead">Yükleniyor…</p>
-	<div class="msg err" id="lumiMsg"></div>
-
-	<div class="kpis" id="kpis"></div>
-
-	<div class="card">
-		<h2>Her gün kaç kişi oynadı?</h2>
-		<p class="sub">Koyu mavi: o gün ilk kez gelenler. Açık mavi: daha önce gelip tekrar açanlar. Çubuğun üstüne gelince sayılar görünür.</p>
-		<div class="chart" id="chart"></div>
-		<div class="legend"><span><i style="background:var(--blue)"></i>Yeni oyuncu</span><span><i style="background:var(--blue2)"></i>Geri gelen oyuncu</span></div>
-	</div>
-
-	<div class="grid2">
-		<div class="card">
-			<h2>Oyuncular hangi bölümde?</h2>
-			<p class="sub">Herkesin şu an bulunduğu bölüm (oyunu açan tüm oyuncular)</p>
-			<div id="progSay"></div>
-			<div id="prog"></div>
-		</div>
-		<div class="card">
-			<h2>Para ve reklam</h2>
-			<p class="sub">Seçili tarih aralığında</p>
-			<div id="money"></div>
-		</div>
-	</div>
-	<div style="height:16px"></div>
-
-	<div class="card">
-		<h2>Oyuncuların takıldığı bölümler</h2>
-		<p class="sub">Başlayanların en az bitirebildiği bölümler. Bitirme oranı düşükse bölüm zor ya da kafa karıştırıcı olabilir.</p>
-		<div id="hardSay"></div>
-		<div class="wrap" id="hard"></div>
-	</div>
-
-	<div class="card">
-		<h2>Oyuncular</h2>
-		<p class="sub">Her satır bir telefon (kimlik anonim). Başlığa tıklayınca o sütuna göre sıralanır.</p>
-		<div class="wrap" id="players"></div>
-		<div id="moreBox" style="margin-top:10px"></div>
-	</div>
-
-	<div class="grid2">
-		<div class="card"><h2>Modlar</h2><p class="sub">Ana bölümler dışında hangi modlar oynanıyor</p><div id="modes"></div></div>
-		<div class="card"><h2>Cihaz ve sürüm</h2><p class="sub">Oyuncuların son kullandığı sürüm</p><div id="plat"></div></div>
-	</div>
-
-	<p class="foot">Veriler 25 Kasım 2026'dan beri tutuluyor ve yalnız sürüm 1.0.1 ve sonrasından geliyor; eski sürümü kullananlar güncelleyene kadar görünmez.
-	Oyunun içindeki sıralama listesi şimdilik örnek oyunculardan oluşuyor, gerçek oyuncular yalnız bu panelde.</p>
-</main>
+<section id="login"><div class="login-card">
+	<div class="logo"><img src="data:image/jpeg;base64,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" alt=""><div><h1>Lumi</h1><span class="meta">Yönetim paneli</span></div></div>
+	<label for="email">E-posta</label><input id="email" type="email" autocomplete="username">
+	<label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password">
+	<div style="margin-top:18px"><button class="primary" id="loginBtn" style="width:100%">Giriş yap</button></div>
+	<div style="margin-top:8px"><button class="ghost" id="linkBtn" style="width:100%">Şifresiz: e-postama giriş linki gönder</button></div>
+	<div class="msg" id="loginMsg"></div>
+</div></section>
+<div id="app" class="shell hidden">
+	<aside>
+		<div class="brand"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAYKADAAQAAAABAAAAYAAAAAD/wAARCABgAGADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwABAQEBAQECAQECAwICAgMEAwMDAwQGBAQEBAQGBwYGBgYGBgcHBwcHBwcHCAgICAgICQkJCQkLCwsLCwsLCwsL/9sAQwECAgIDAwMFAwMFCwgGCAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL/90ABAAG/9oADAMBAAIRAxEAPwD+cNNJLdajk0t4zhhXqNvpiuMqKutoQnj2Ec9jX9iurY+w+oeR5Na2flTBmHB4NdSmjg9utaUukPE5jkXBFdXotoLmDyWHzJ/KlOelx/ULdDxy90loLp0xxnI/GtrRNL8yBwR0avQfEOhlfLuQvX5T/MVJ4Z0tmM0eP7p/nSdS8bi+oaXseda3pflwoB3asWx0hp7pUxx1P4V6b4ua2ttRs9EjWS5vrnPk2ttG01xIePuxoGY/lT49K1PwlqMVj470fU/D1xeYW2Gq2M1mJSeyGVFBPtmvOqZ5gaVVYapXgqj2i5K/3XuZyw1NSUG1zPZdTlX0cDtXK3Nn5spZRx0Feza3aC3g8lR8z/yrlYtHeaQRxrkmvShPS5r9QOAj0p5GwBT30kr0r1tdCEEewDnuaoXGmIgywpqrcX1DyP/Q/D2Ozkibeg5rqNPtorobQMOOo/wrqpfDUmN1v83setZf9nywSdCrL7YIr+u3JPY/ZXgLlK/8M/bIt8S/vF6e/tXPaZZSWd6sxUgA4Ye3evaNBaO7Zba6AWQ8A9j/APXrqtQ8BtOv9oWqZYffUdx61zyxCh7siPqVtGjz3UPCn2/Sn8td2F3qR7c/yrC8P6FNaLd3UMDzNFbSSrHGpZ3MYyFUDkk9ABXr8njj4b/DrSyvxC1a307YMokjbpHU+iLlj+VeS+Gf2jfh82stdeBtG13xDHGWCvp9g0gI7d8/pXy+dcR0cJhq6VVKooy5VdX5rO2nrY8zMYujhqzp61FGTiu7tovmz9RP+CdPxw/4J+fs5/BeLxt458c6RZ/EnW0Nz4imv45Y7+3kYkiziV494ihXCgRgh2y3PGPCv23v2tz+2t4g0bw18P7S6tPhv4XujqIu76NoJdWv1UpG6RN8yW8KsxUsAzsc4GBXxP4o/aD+F8mvrqHj3QdZ0HeVBl1LTihGOvPLflXsyeNfhz8RNLx8PtWt9R3jLpG2JEUeqNhh+VfkfCnAeUzzWGd4nFutXb5+Vte7J669Xy7LofD5HwDg/wC0Y51iakp4iXvcsmmoNrVKyV+W9l0VtrnzXqVlJe3rSqpO44Ue3auhsPDX2OHdKv7xuvt7V7jp/gNrdf7Quk+c/cU9h61ymvMlozW1phnHBPYf/Xr+hI4hT92J+l/Ur6JHl+oW8VqNuNznoP8AGuWksnlYu4ya9AGnTTyYClmb2ya04vDTgbrjj2FdCkol/ULdD//R/Oa1tbaU4Vhn0PBrXPh2C9XZPHn36H860ToUg6ofyq/Y2V3bOPJcr7dvyr+nZZhHdM/pyWVPoYcXw+u1Iksx5q+n8X/16l+FvhX9ov8Aa0+NMf7I/wCx/Ypd+IQu/WNcuMiz0a1B2u8r4IBXOBwWLfIilulT43/FXVfhX8K7zV9LiEur3zLYaaqDLm5nyFIXuVGWA9QBX9rX/BGP9gLwp+wZ+ybpnhbUII5PHniBY9V8VXzYM0t/Mu7ytx5MduG8pO2QzdXNfk3iNx3VwNOngMJJKvVvZvolu/l8t10u18XxRjXgo+yive3Z8z/sXf8ABvn+xv8As02Fv4u+K+jf8LY8cMBLdax4kjE9uJupMFkxaJVB6GQSSf7Xav2b0nwPofhfTk0rwzY2+m2sQ2pBaxLDGoHYKgUAfQV7+s0WdiEMx9Kx77TVjTnrX80Z1w/UxadetXlUl1cne3olovRH5xDMZyl7x8yeMvBeheJtPk0nxNYW+pWsoIeG7iWaNgexVwQR9RX4Uftnf8EMf2PPj/DceLfhJpy/CrxsmZbbVfD6eRatN1Hn2ilYmUnqYvLf3PSv6KNbtlCtXi2vxKN3FfltTGY7KMR7XA1pU5J9Ho/VbP0aaPpsvqqrpJH+fL42svj3+zj8Xpf2Uf2sbFLPxIBu0vWIObXWLYkhHifABLYx0Dbsqyqw50Jfh7dMTJeDyl9P4v8A61f1C/8ABVz9ibR/20v2Z9T0LSoFTxr4aWTVvDF6vyyx3sK7jAG6hLgLsI6BtrdVFfy8fBT4r6j8W/hTYeIb2NY9Tt91nqAYfMLmDAYkdiww2OxNf2b4MeKs+IsBKjirLEUrKXmuj+evno10u/s8shKU/q710un3XVeq/Ib/AMI9DZLsgTaO57/nWNdW9tGSGIJ9BzXcX1jd3LnzmLe3b8qojQZiMhCfwr91jmEd2z6KOVPqf//S8bi0fGOK1LbSbPP77Z+OKvnSWPXmrtn4bupmzFGSPXoP1r9Qlmmm5/b0sn01PJ/CPgTRfi9/wUo/Zy+DN5HHNpw1qTXbyIAFXXTgbhQw7j9wR+Nf3s6JejIZjya/hc+CTD4b/wDBXb9nrxFqxVINTj1PTUbPAlmt50UZ9S0qj8a/tTtPF2kaa6Q6hdwwO/3VkkVCfoCQa/lPxkx9SWf0Vq17NNf+BST/ACR+F8UYKcsxxEErtNL5cqPiL9qX/grFefBf9tPwR/wT1/Zw8Cx/Eb4oeLEW6uYLvVF0jT9PtmjeYebOYZ2MphieXaI+E2/eZgtfqV8OPi5ZfFHwo+sLB9gv7G6uNN1OxMqTtZahZt5c8DSIdrbGGVYfeUhsDOK/hw/4Lr/8E+f2ztV/bwj/AGwv2YdA13xJZ+J7bTjFd+G1lkvtL1KwiW3wfIPmxqyojxyjC5LAkEc/0Zf8Ec/2avi9+yH+wro3w/8AjvLPN401zUr/AMR6yk0xuZYLnUnDeVJLlt8qoqmVtx/eFuT1rrx2a4HDZBhq+HrJ1J2ur3d7Pmur6cr02/M+CqZf7yaPrz9ub9sH4Z/sQ/s5+IP2jvims1xp2irGkNnbY8+8u7hgkNvHu4DOx5Y8KoLHIFfJv7Jv7XfxT/aN+FHg34qfGrwJa+ALb4lWkuo+FFg1dNUN7axL5hEqiKFoZvK/ehcOCgOSrDbXnP8AwW0/ZV+JH7an7CWt/DH4Twm68S6TqFnrthZFgn217PeHgBbCh3jkcpkgFwBkZzX8+f8AwRA/Ym/bW8NftJ6b8Yv2i9N8ReGPBnw40/UrbR9P19p4VN5qSGJ0tLWZv3cYVmeV1RVZgoyTnHykMPkuL4exuOxdVLExvyrms07LlSjfXmejdn1tax6+Cw9WNWEYbX106H9bGvT7SSO1fxX6d4O0f4V/t4/tB/Bm2jjisIdcTV7OMgBUS+zMQvoAJVH4V/Y9qmv6feu8dlcRTMvUI4Yj8ia/kU8VR/8ACwf+Cof7QfiPSyGt7B9P05m7GWKKONh9QYmFZ+AGMq0uJMTDVR9k2/VSil+DZ+k5dhX9cwsXo3Jr5ckr/kdhc6ZZlv3JT8MVly6RkdK7G88M3ULfvYzj1HIqh/Y5HQV/aEc0Vtz9Rjk+mh//0+4g8Pwx4KxjPr1rQNlHajdLx6DvXfvp79Ilx71U/sJpG+4WY1x/6yR7n+hdoPWR+d37blp4u8PeGPC37Rnw9hP9t/C3W7bXoAPvGGN1Mmcfwgqhb/ZBr+jL4eWOnftUeCNH/aH+Fus299oni+2TUYGuGbzIfN+/C2ARuhfdGw4wVIxX58R+CdPvLOWy1iBLmC5jaKWGQbkdHBDKwPUEHBr4e+DPxr+Lf/BH3x/qGnGwvfGH7Puv3ZupIbb95eeH7iU4ZkBOCvTIJCyAA5WQHd8XxgsXj6UcVlLX1qmmlF29+Ls3FN/aTV4666rdo/NeKKdfLsa81wK9yUVGppe1tpd7W0b6WTeh/Xt8NLSfwN4Ps/DNxeNePbBsyHIHzEnaoOSFGcD2r8Qv+Crf/BMf46/tSfEq1/aL/Zi8aXlprn2WKy1Pw5eaxd6fY3UcA2xy20kLFYJQOHUrsfG7IbO79DfgD+1x8B/2mvC0fi/4F+KbHxDasoaSOCTFzAT/AAzQNiWNh6Oo9s17y/iA45OK/nDC8W5jlOYSxDXLXTfNGUbb7pxaVvwa6WPzergPrNR4htNyd76Wvvtt8rWPxq/4Ja/8Ez/jf+yv49vf2gf2mfGd5e69LayWWneHrTVrrULCzimwJJLiSZsTykDCqF2JyQS2Nv6/fEu0m8X+GrnQYLo2rTbcOOQdpztOOx70l1r2ehr5c/aG/ax+BP7NPhqTxV8bvE9loMCqWjhmkDXM5H8MMC5kkJ9FU++K83M+K8yzfM4YmC5691yxhG+2yUUnf8W+tz0MDglhZKvdRs73dkr/AJfLY8d+KuoaV+y/8P8AWvj18R9SgttJ8LWz3sghY752T7kK5A+aVysajuWr8D/2GNF8WXXgLXvjp4+iJ1r4l6xca9cbvvCKV2Mf4Es7L/ssK7D4kfEr4r/8FbviJp76lp954S+AegXX2qC2uP3d3r1xHwrvg429QMZWME4LOcr+gc/gyxgto7XS4UtooEWOOKMbUVEGFUAcAADA9q/pjgeljcuoyxmcuP1uoknFW/dwV2otr7Tbblq7aLoz9B4fVXMcbHM8Wv3cIuNPS3M3vL0ton1u3seWCziuhui/Loaoz6BFJy0YNehnQWjbBQhhVpNPfpIuR696+9/1kj3P0G0FrE//1PuJPD5c7Qla9t4dSHkLz6161HoarwBUx0fYvSv5oXFC/mP7wnim9DyS507yU2ovzn9K5m/0J3sLgfZDegxtut8A+aD1XDcHPvXuTaEztuYcmtSy8PiJNxXlv5U1xTd/EKWI5YNLdn4I/GL9i34Sa34nbxv4H0i++GmuK24XOgzy2h3HvsPyL/2zCVnaLoP/AAUE8NJ/Z/gn9ozXxbRjCLqKfamA7DdI8hr9+9R0USqsLKCOpBGao2PgzSnZ3ltIWPHWNf8ACvSqccRrWp4mEaiX88Yz/wDS4s+NxHCmDqXq7Sf8t4/+ktL8D8D9b8Nft/eKE+w+Ov2i9fa2kGHTT0NqSO4zG8da/wAF/wBi34ReHvE6+NvGWi3vxJ11nDG616aS7O4Hrs+43/bQPX7t3vg3Sk2NDaQqRnpGv+FW9O0URBoVUAdQAMUU+N4Ub08NCNNPfkjGF/8AwCK/MMPwrg6dqr1kv5ry/wDSm1+B4Fa6FItlBm1NmPLXbBx+6HZfl446cV0NrpxmTZIPnH617FeeHxLHkLytZK6EVYMowRXmy4ptL4j7KOI5oJPc8wufDyzD5l57Gsd/D5Q7Sle7DR969Kik0NW4IpPihfzDhimtD//Z" alt=""><span>Lumi</span><small>Admin</small></div>
+		<nav id="tabs">
+			<button data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Özet</span></button>
+			<button data-tab="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M16 4.5a4 4 0 0 1 0 7"/><path d="M19 14.5c1.8 1 3 3.1 3 5.5"/></svg><span>Oyuncular</span></button>
+			<button data-tab="levels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Bölümler</span></button>
+			<button data-tab="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Satın almalar</span></button>
+			<button data-tab="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Reklam ve yardım</span></button>
+			<button data-tab="modes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span>Modlar ve etkinlik</span></button>
+		</nav>
+		<div class="side-foot"><div id="who"></div><button id="logout" class="ghost">Çıkış</button></div>
+	</aside>
+	<main>
+		<div class="notice hidden" id="eski">Ayrıntılı bilgiler (şu an oyunda, geri dönüş, oyuncu ayrıntısı, satın alma listesi) için <b>supabase/migrations/0004_panel_detay.sql</b> Supabase'de çalıştırılmalı. O zamana kadar bu alanlar sıfır görünür.</div>
+		<div class="msg err" id="panelMsg"></div>
+		<section data-page="overview" class="hidden">
+			<div class="page-head"><div><h1>Özet</h1><p id="lead">Kaç kişi geldi, kaç kişi oynadı, ne kazandırdı</p></div><div class="tools"><select data-days aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="14" selected>Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button class="ghost" data-yenile>Yenile</button></div></div>
+			<div class="stats" id="stats"></div>
+			<div class="card"><div class="chead"><div><h2 id="chartTitle"></h2><p class="sub" id="chartSub"></p></div><div class="seg" id="chartSeg"></div></div><div class="chart" id="chart"></div></div>
+			<div class="two" id="dashCards"></div>
+		</section>
+		<section data-page="players" class="hidden">
+			<div class="page-head"><div><h1>Oyuncular</h1><p>Bir oyuncuya bas: satın almaları, günleri, bölümleri ve son hareketleri açılır. Her satır bir telefon; kimlikler anonim.</p></div><button class="ghost" data-yenile>Yenile</button></div>
+			<div class="card">
+				<div class="row"><input id="q" placeholder="Oyuncu kimliği (ör. 3fa2c1d0)" autocomplete="off"><select id="plSort" aria-label="Sıralama"></select></div>
+				<div class="filters" id="plFilters" style="margin-top:12px"></div>
+				<div class="meta" id="plCount"></div>
+				<div id="players"></div><button id="plMore" class="more hidden">Daha fazla göster</button>
+			</div>
+		</section>
+		<section data-page="levels" class="hidden">
+			<div class="page-head"><div><h1>Bölümler</h1><p>Oyuncular nerede zorlanıyor, nerede bırakıyor</p></div><div class="tools"><select data-days aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="14" selected>Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button class="ghost" data-yenile>Yenile</button></div></div>
+			<div class="stats" id="lvStats"></div>
+			<div class="card"><h2>En zor bölümler</h2><p class="sub">Başlayanların en az bitirebildiği bölümler üstte. En az 3 kişinin başladığı bölümler sayılır.</p><div id="hardSay"></div><div id="hard" class="wrap"></div></div>
+			<div class="two">
+			<div class="card"><h2>Nerede bırakıyorlar?</h2><p class="sub">7 günden uzun süredir oyunu açmayanların kaldığı bölüm</p><div id="quit" class="wrap"></div></div>
+			<div class="card"><h2>Bütün bölümler</h2><p class="sub">Seçili tarih aralığında, sırayla</p><div id="allLv" class="wrap"></div></div>
+			</div>
+		</section>
+		<section data-page="sales" class="hidden">
+			<div class="page-head"><div><h1>Satın almalar</h1><p>Kim, ne zaman, ne aldı</p></div><div class="tools"><select data-days aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="14" selected>Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button class="ghost" data-yenile>Yenile</button></div></div>
+			<div class="stats" id="saleStats"></div>
+			<div class="two">
+			<div class="card"><h2>En çok satılanlar</h2><p class="sub">Seçili tarih aralığında</p><div id="buys" class="wrap"></div></div>
+			<div class="card"><h2>Gelir nerede?</h2><p class="sub">Kesin para tutarı burada değil</p><div id="salesNote" class="wrap"></div></div>
+			</div>
+			<div class="card"><h2>Bütün satın almalar</h2><p class="sub">En yeni üstte. Oyuncuya basınca ayrıntısı açılır.</p><div id="sales" class="wrap"></div></div>
+		</section>
+		<section data-page="market" class="hidden">
+			<div class="page-head"><div><h1>Reklam ve yardım</h1><p>İzlenen reklamlar, ipucu ve sihirli değnek kullanımı</p></div><div class="tools"><select data-days aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="14" selected>Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button class="ghost" data-yenile>Yenile</button></div></div>
+			<div class="stats" id="adStats"></div>
+			<div class="two">
+			<div class="card"><h2>Reklam neden izlendi?</h2><p class="sub">Oyuncunun dokunduğu teklif</p><div id="places" class="wrap"></div></div>
+			<div class="card"><h2>İpucu ve sihirli değnek</h2><p class="sub">Bulmacada yardım ne kadar kullanılıyor</p><div id="helps" class="wrap"></div></div>
+			</div>
+		</section>
+		<section data-page="modes" class="hidden">
+			<div class="page-head"><div><h1>Modlar ve etkinlik</h1><p>Ana bölümler dışında ne oynanıyor</p></div><div class="tools"><select data-days aria-label="Tarih aralığı"><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="14" selected>Son 14 gün</option><option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select><button class="ghost" data-yenile>Yenile</button></div></div>
+			<div class="stats" id="xmStats"></div>
+			<div class="two">
+			<div class="card"><h2>Modlar</h2><p class="sub">Günlük bulmaca, Hız Turu, Usta, Rahat, Maraton</p><div id="modeList" class="wrap"></div></div>
+			<div class="card"><h2>Yılbaşına 12 Fener</h2><p class="sub">Etkinliği açan, fener çözen ve 12 fenerin hepsini bitiren oyuncular</p><div id="xmas" class="wrap"></div></div>
+			</div>
+		</section>
+	</main>
 </div>
-<div id="tip"></div>
-
+<div id="inspect" class="hidden"><div class="box">
+	<div class="head"><div><h2 id="inName"></h2><div class="meta" id="inSub"></div></div><button class="ghost" id="inClose">Kapat</button></div>
+	<div class="msg" id="inMsg"></div><div id="inBody"></div>
+</div></div>
 <script>
 const URL_BASE = "https://cgxjsinsejdkvleyyiqi.supabase.co";
 const KEY = "sb_publishable_xEKbGGj2FGPA9m-gZpkuFg_UUgjpkku";  // Lumi projesinin herkese açık anahtarı (oyunla aynı)
@@ -319,215 +311,211 @@ $("linkBtn").onclick = async () => {
 };
 $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
 
-// ===== Sade panel (0003_dashboard.sql, admin_lumi_dash) =====
-const PLACE = { hint: "İpucu almak için", revive: "Can bitince devam için", x2: "Ödülü 2 katına çıkarmak için", spin: "Çark çevirmek için",
-	shop: "Mağazada bedava altın için", other: "Diğer" };
-const MODE = { daily: "Günlük bulmaca", rush: "Hız Turu", usta: "Usta", zen: "Rahat", relax: "Rahat", marathon: "Maraton" };
-const PRODUCT = { noads: "Reklamları kaldır", starter: "Başlangıç paketi", piggy: "Kumbara", coins500: "500 altın", coins1500: "1500 altın",
-	coins5000: "5000 altın", chest1: "Sandık", chest2: "Büyük sandık" };
-const PLAT = { ios: "iPhone", android: "Android", macos: "Mac (test)", windows: "Windows (test)" };
-let days = 14, data = null, sortKey = "cur", showAll = false;
-
+// ===== 2026-12-24 Hewrune görünüşü (Feridun: "Lumi panelini de Hewrune paneline benzetelim") =====
+// Veri: admin_lumi_dash (0003 + 0004_panel_detay genişletmesi) ve oyuncu ayrıntısı admin_lumi_player (0004).
+// 0004 kurulmadıysa panel eski alanlarla çalışır, yenileri sıfır görünür ve üstte uyarı çıkar. Uydurma veri yok.
+const PLACE = { hint: "İpucu için", wand: "Sihirli değnek için", revive: "Can bitince devam için", x2: "Ödülü 2 katına çıkarmak için",
+	spin: "Çark çevirmek için", shop: "Mağazada bedava altın için", other: "Diğer" };
+const MODE = { daily: "Günlük bulmaca", rush: "Hız Turu", usta: "Usta", zen: "Rahat", relax: "Rahat", marathon: "Maraton", xmas: "Yılbaşı etkinliği" };
+const PRODUCT = { noads: "Reklamları kaldır", starter: "Başlangıç paketi", piggy: "Kumbara", c1: "500 altın", c2: "1500 altın", c3: "5000 altın",
+	coins500: "500 altın", coins1500: "1500 altın", coins5000: "5000 altın", chest1: "Sandık", chest2: "Büyük sandık" };
+const HELP = { hint_used: "İpucu", wand_used: "Sihirli değnek" };
+const PLAT = { ios: "iPhone", android: "Android", macos: "Mac (deneme)", windows: "Windows (deneme)" };
+const EV = { first_open: "Oyunu ilk kez açtı", session_start: "Oyunu açtı", session_end: "Oyundan çıktı", level_start: "Bölüme başladı", level_win: "Bölümü bitirdi",
+	level_fail: "Canı bitti", level_quit: "Bölümü yarıda bıraktı", mode_start: "Mod başlattı", hint_used: "İpucu kullandı", wand_used: "Sihirli değnek kullandı",
+	ad_request: "Reklama dokundu", ad_watched: "Reklamı izledi", ad_skipped: "Reklamı yarıda kapattı", ad_not_ready: "Reklam hazır değildi", purchase: "Satın aldı",
+	tut_step: "Öğretici adımı", att_answer: "İzleme izni cevabı", event_open: "Etkinliği açtı", event_win: "Etkinlik feneri çözdü",
+	notif_ask: "Bildirim izni soruldu", notif_perm: "Bildirim izni cevabı", notif_later: "Bildirimi sonraya bıraktı" };
+const BOS = { players: 0, new: 0, active: 0, today: 0, online: 0, sessions: 0, avg_session: 0, buyers: 0, ret_base: 0, ret_back: 0, avg_secs: 0, top_level: 0,
+	daily: [], progress: [], list: [], levels: [], ads: {}, ad_places: [], buys: [], sales: [], helps: [], xmas: {}, modes: [], platforms: [], retention: [], quit: [], versions: [] };
+const CH = { active: ["Oynayan", "Günlük oynayanlar", "O gün oyunu açan kişi"], new: ["Yeni", "Yeni oyuncular", "O gün ilk kez açan kişi"], sessions: ["Oturum", "Oturumlar", "O gün oyun kaç kez açıldı"],
+	mins: ["Süre", "Oynanan süre (dakika)", "O gün herkesin toplam oyun süresi"], wins: ["Biten bölüm", "Bitirilen bölümler", "O gün kaç bölüm bitirildi"],
+	ads: ["Reklam", "İzlenen reklamlar", "O gün sonuna kadar izlenen reklam"], buys: ["Satın alma", "Satın almalar", "O gün kaç satın alma oldu"] };
+const SORT = { last: ["Son görülme", (p) => +new Date(p.last)], first: ["En yeni oyuncu", (p) => +new Date(p.first)], cur: ["En ileride olan", (p) => p.cur], play: ["En çok oynayan", (p) => p.play],
+	buys: ["En çok satın alan", (p) => p.buys], ads: ["En çok reklam izleyen", (p) => p.ads] };
+const GUN = 864e5;
+const FILT = { all: ["Hepsi", () => true], now: ["Çevrimiçi", (p) => Date.now() - new Date(p.last) < 9e5], today: ["Bugün oynayan", (p) => new Date(p.last).toDateString() === new Date().toDateString()],
+	new: ["Yeni (24 saat)", (p) => Date.now() - new Date(p.first) < GUN], buy: ["Satın alan", (p) => p.buys > 0], ads: ["Reklam izleyen", (p) => p.ads > 0],
+	gone: ["Bırakmış (7+ gün)", (p) => Date.now() - new Date(p.last) > 7 * GUN] };
+const KOVA = [[1, 1, "Bölüm 1"], [2, 5, "Bölüm 2-5"], [6, 10, "Bölüm 6-10"], [11, 25, "Bölüm 11-25"], [26, 50, "Bölüm 26-50"], [51, 100, "Bölüm 51-100"], [101, 200, "Bölüm 101-200"], [201, 1e9, "Bölüm 201+"]];
+let days = 14, data = BOS, ch = "active", sort = "last", filt = "all", shown = 50;
 const fmt = (n) => Number(n || 0).toLocaleString("tr-TR");
-const pctN = (a, b) => b ? Math.round(100 * a / b) : null;
-function dur(sec) {
-	sec = Number(sec || 0);
-	if (sec < 60) return sec ? `${Math.round(sec)} sn` : "-";
-	const m = Math.round(sec / 60);
-	return m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa ${m % 60} dk`;
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const dur = (s) => { s = Number(s || 0); if (s < 60) return s ? Math.round(s) + " sn" : "-"; const m = Math.round(s / 60); return m < 60 ? m + " dk" : `${Math.floor(m / 60)} sa ${m % 60} dk`; };
+const day = (d) => new Date(String(d).length > 10 ? d : d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+const at = (d) => new Date(d).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const ago = (d) => { if (!d) return "-"; const m = Math.round((Date.now() - new Date(d)) / 6e4); return m < 2 ? "az önce" : m < 60 ? m + " dk önce" : m < 1440 ? Math.round(m / 60) + " sa önce" : Math.round(m / 1440) + " gün önce"; };
+const put = (id, x, bos) => $(id).replaceChildren(...(x && (!Array.isArray(x) || x.length) ? [].concat(x) : [el("div", "empty", bos || "Henüz veri yok")]));
+function stat(v, t, s, cls) { const d = el("div", "stat"); d.append(el("b", null, v), el("span", null, t)); if (s) d.append(el("small", cls || null, s)); return d; }
+function table(cols, rows) {   // sütun adı "#" ile başlıyorsa sağa yaslı
+	if (!rows.length) return null;
+	const t = el("table"), h = el("tr"), b = el("tbody"), th = el("thead");
+	cols.forEach((c) => h.append(el("th", c[0] === "#" ? "n" : "", c.replace("#", "")))); th.append(h);
+	rows.forEach((r) => { const tr = el("tr"); r.forEach((v, i) => { const td = el("td", cols[i][0] === "#" ? "n" : ""); td.append(v instanceof Node ? v : String(v)); tr.append(td); }); b.append(tr); });
+	t.append(th, b); return t;
 }
-const dayName = (d) => new Date(d + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
-function ago(ts) {
-	const s = (Date.now() - new Date(ts).getTime()) / 1000;
-	if (s < 120) return "şimdi";
-	if (s < 3600) return `${Math.round(s / 60)} dk önce`;
-	if (s < 86400) return `${Math.round(s / 3600)} saat önce`;
-	const d = Math.round(s / 86400);
-	return d === 1 ? "dün" : `${d} gün önce`;
+function hbars(list) {   // { t, n, x: sağdaki yazı (yoksa sayı ve yüzde) }
+	const max = Math.max(1, ...list.map((x) => x.n)), top = list.reduce((s, x) => s + x.n, 0);
+	return list.map((x) => { const r = el("div", "hbar"), w = el("div"), i = el("i"); i.style.width = 100 * x.n / max + "%"; w.append(i); r.append(el("span", null, x.t), w, el("span", null, x.x || `${fmt(x.n)} · %${pct(x.n, top)}`)); return r; });
 }
-function table(cols, rows) {
-	// cols: [{t, n (sağa yasla), k (sıralama anahtarı)}]; rows: hücre dizileri (metin ya da düğüm)
-	const tb = el("table"), hr = el("tr");
-	cols.forEach((c) => {
-		const th = el("th", (c.n ? "n " : "") + (c.k ? "sort" : ""), c.t + (c.k && c.k === sortKey ? " ↓" : ""));
-		if (c.k) th.onclick = () => { sortKey = c.k; renderPlayers(); };
-		hr.append(th);
-	});
-	const thead = el("thead"); thead.append(hr); tb.append(thead);
-	const body = el("tbody");
-	rows.forEach((r) => { const tr = el("tr"); r.forEach((v, i) => { const td = el("td", cols[i].n ? "n" : ""); v instanceof Node ? td.append(v) : (td.textContent = String(v)); tr.append(td); }); body.append(tr); });
-	tb.append(body);
-	return tb;
+function card(title, sub, body, bos) { const c = el("div", "card"); c.append(el("h2", null, title), el("p", "sub", sub)); const w = el("div", "wrap"); w.append(...(body && (!Array.isArray(body) || body.length) ? [].concat(body) : [el("div", "empty", bos || "Henüz veri yok")])); c.append(w); return c; }
+function seg(id, o, now, set) { $(id).replaceChildren(...Object.entries(o).map(([k, v]) => { const b = el("button", k === now ? "on" : "", v[0]); b.onclick = () => set(k); return b; })); }
+function who(id) { const b = el("button", "link", "#" + id); b.onclick = (e) => { e.stopPropagation(); inspect(id); }; return b; }
+const sayBox = (t) => el("div", "say", t);
+function show(name) {
+	document.querySelectorAll("[data-page]").forEach((p) => p.classList.toggle("hidden", p.dataset.page !== name));
+	document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+	window.scrollTo(0, 0);
+	if (name === "overview") chart();
 }
-function hbars(box, list) {
-	// list: [{label, n}]
-	const max = Math.max(1, ...list.map((x) => x.n)), total = list.reduce((s, x) => s + x.n, 0);
-	box.replaceChildren(...list.map((x) => {
-		const row = el("div", "hbar"), tr = el("div", "track"), f = el("div", "fill");
-		f.style.width = (x.n ? Math.max(1.5, 100 * x.n / max) : 0) + "%"; tr.append(f);
-		row.append(el("span", null, x.label), tr, el("span", "n", `${fmt(x.n)} kişi · %${pctN(x.n, total) ?? 0}`));
-		return row;
-	}));
-}
-function rate(p) {
-	const w = el("span", "rate"), tr = el("span", "track"), f = el("span", "fill");
-	f.style.width = (p ?? 0) + "%"; f.style.background = p == null ? "transparent" : p < 50 ? "var(--red)" : p < 75 ? "var(--amber)" : "var(--green)";
-	tr.append(f); w.append(tr, el("span", null, p == null ? "-" : `%${p}`));
-	return w;
-}
-function kpi(t, v, s) { const d = el("div", "kpi"); d.append(el("div", "t", t), el("div", "v", v), el("div", "s", s)); return d; }
-const tip = $("tip");
-function showTip(e, text) { tip.textContent = text; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY - 34) + "px"; }
-function hideTip() { tip.style.opacity = 0; }
-
-document.querySelectorAll("#range button").forEach((b) => b.onclick = () => {
-	document.querySelectorAll("#range button").forEach((x) => x.classList.toggle("on", x === b));
-	days = Number(b.dataset.d); loadLumi();
-});
-$("refresh").onclick = () => loadLumi();
+document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => show(b.dataset.tab));
+document.querySelectorAll("[data-days]").forEach((s) => s.onchange = () => { days = Number(s.value); document.querySelectorAll("[data-days]").forEach((x) => x.value = s.value); loadLumi(); });
+document.querySelectorAll("[data-yenile]").forEach((b) => b.onclick = () => loadLumi());
+$("plSort").replaceChildren(...Object.entries(SORT).map(([k, v]) => { const o = el("option", null, "Sırala: " + v[0]); o.value = k; return o; }));
+$("plSort").onchange = () => { sort = $("plSort").value; shown = 50; players(); };
+$("q").oninput = () => { shown = 50; players(); };
+$("plMore").onclick = () => { shown += 50; players(); };
+$("inClose").onclick = () => $("inspect").classList.add("hidden");
+$("inspect").onclick = (e) => { if (e.target.id === "inspect") $("inspect").classList.add("hidden"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("inspect").classList.add("hidden"); });
+show("overview");
 
 async function loadLumi() {
-	$("lumiMsg").textContent = "";
-	try {
-		data = await rpc("admin_lumi_dash", { p_days: days });
-	} catch (e) {
-		$("lumiMsg").textContent = /admin_lumi_dash/.test(e.message) ? "Panel fonksiyonu yok: lumi/supabase/migrations/0003_dashboard.sql Supabase'de çalıştırılmalı." : e.message;
-		$("lead").textContent = "";
-		return;
-	}
+	$("panelMsg").textContent = "";
+	let d;
+	try { d = await rpc("admin_lumi_dash", { p_days: days }); }
+	catch (e) { $("panelMsg").textContent = /admin_lumi_dash/.test(e.message) ? "Panel fonksiyonu yok: lumi/supabase/migrations/0003_dashboard.sql ve 0004_panel_detay.sql Supabase'de çalıştırılmalı." : e.message; return; }
+	$("eski").classList.toggle("hidden", "online" in d);
+	data = { ...BOS, ...d };
 	render();
 }
-
 function render() {
-	const s = data, period = days === 1 ? "bugün" : `son ${days} günde`;
-	$("lead").textContent = `${period[0].toUpperCase() + period.slice(1)} ${fmt(s.active)} kişi oynadı, bunların ${fmt(s.new)} tanesi yeni. Şu ana kadar toplam ${fmt(s.players)} oyuncu.`;
-
-	const rp = pctN(s.ret_back, s.ret_base);
-	$("kpis").replaceChildren(
-		kpi("Toplam oyuncu", fmt(s.players), "Oyunu en az bir kez açan telefon"),
-		kpi("Bugün oynayan", fmt(s.today), "Bugün oyunu açan kişi"),
-		kpi("Ertesi gün geri gelen", rp == null ? "-" : `%${rp}`, s.ret_base ? `Yeni gelen ${fmt(s.ret_base)} kişiden ${fmt(s.ret_back)} tanesi ertesi gün tekrar açtı` : "Henüz ertesi günü gelmiş yeni oyuncu yok"),
-		kpi("Günlük oyun süresi", dur(s.avg_secs), "Oynayan biri bir günde ortalama bu kadar oynuyor"),
-		kpi("En ileri oyuncu", s.top_level ? `Bölüm ${fmt(s.top_level)}` : "-", "Şu an en ileride olan oyuncunun bölümü"));
-
-	renderChart(s.daily || []);
-	renderProgress(s.progress || []);
-	renderMoney(s);
-	renderHard(s.levels || []);
-	renderPlayers();
-	const modes = s.modes || [];
-	$("modes").replaceChildren(modes.length ? table([{ t: "Mod" }, { t: "Oynanma", n: 1 }, { t: "Oyuncu", n: 1 }], modes.map((m) => [MODE[m.k] || m.k || "?", fmt(m.n), fmt(m.u)])) : el("div", "empty", "Bu aralıkta mod oynanmadı."));
-	const pl = s.platforms || [];
-	$("plat").replaceChildren(pl.length ? table([{ t: "Cihaz" }, { t: "Sürüm" }, { t: "Oyuncu", n: 1 }], pl.map((p) => [PLAT[p.p] || p.p || "?", p.v || "?", fmt(p.n)])) : el("div", "empty", "Veri yok."));
+	const s = data, ara = days === 1 ? "bugün" : `son ${days} gün`, Ara = ara[0].toUpperCase() + ara.slice(1), sat = s.buys.reduce((t, b) => t + Number(b.n), 0), dd = s.daily;
+	const t = dd[dd.length - 1] || {}, y = dd[dd.length - 2];
+	const vs = (k) => y ? [`dün ${fmt(y[k])}`, Number(t[k]) > Number(y[k]) ? "up" : Number(t[k]) < Number(y[k]) ? "down" : ""] : [days === 1 && dd.length ? "dünle karşılaştırma için en az 7 gün seç" : null];
+	$("lead").textContent = `${Ara} ${fmt(s.active)} kişi oynadı, ${fmt(s.new)} tanesi yeni. Şu ana kadar toplam ${fmt(s.players)} oyuncu.`;
+	$("stats").replaceChildren(
+		stat(fmt(s.online), "Şu an oyunda", "son 15 dakika"), stat(fmt(t.active), "Bugün oynayan", ...vs("active")), stat(fmt(t.new), "Bugün yeni", ...vs("new")), stat(fmt(t.ads), "Bugün izlenen reklam", ...vs("ads")),
+		stat(fmt(s.players), "Toplam oyuncu", `${fmt(s.new)} yeni, ${ara}`), stat(s.top_level ? "Bölüm " + fmt(s.top_level) : "-", "En ileri oyuncu", "Şu an en ileride olanın bölümü"),
+		stat(dur(s.avg_session), "Ortalama oturum", `${fmt(s.sessions)} oturum, ${ara}`), stat(dur(s.avg_secs), "Günlük oyun süresi", "Kişi başına ortalama"));
+	chart();
+	// Oyuncular hangi bölümde
+	const top = s.progress.reduce((a, x) => a + Number(x.n), 0);
+	const kv = KOVA.map(([a, b, t]) => ({ t, n: s.progress.filter((x) => Math.max(1, x.cur) >= a && Math.max(1, x.cur) <= b).reduce((m, x) => m + Number(x.n), 0) }));
+	while (kv.length > 4 && !kv[kv.length - 1].n) kv.pop();
+	let acc = 0, med = 1; for (const x of s.progress) { acc += Number(x.n); if (acc >= top / 2) { med = Math.max(1, x.cur); break; } }
+	const g10 = s.progress.filter((x) => x.cur > 10).reduce((a, x) => a + Number(x.n), 0);
+	const ret = s.retention.filter((r) => Number(r.base) > 0).map((r) => ({ t: `${r.k}. gün`, n: pct(r.back, r.base), x: `%${pct(r.back, r.base)} (${fmt(r.back)}/${fmt(r.base)})` }));
+	const dil = {}; s.list.forEach((p) => { const k = (p.l || "?").slice(0, 2).toUpperCase(); dil[k] = (dil[k] || 0) + 1; });
+	const cihaz = {}; s.platforms.forEach((p) => { const k = PLAT[p.p] || p.p || "?"; cihaz[k] = (cihaz[k] || 0) + Number(p.n); });
+	$("dashCards").replaceChildren(
+		card("Oyuncular hangi bölümde?", "Herkesin şu an bulunduğu bölüm (oyunu açan bütün oyuncular)", top ? [sayBox(`Oyuncuların yarısı ${med}. bölümde ya da daha geride. ${fmt(g10)} kişi (%${pct(g10, top)}) 10. bölümü geçti.`), ...hbars(kv)] : null),
+		card("Geri geliyorlar mı?", "Son 30 günde gelenlerden, gelişten tam o kadar gün sonra oyunu açanlar", ret.length ? hbars(ret)
+			: s.ret_base ? [sayBox(`${Ara} gelen ${fmt(s.ret_base)} kişiden ${fmt(s.ret_back)} tanesi ertesi gün tekrar açtı (%${pct(s.ret_back, s.ret_base)}).`)] : null, "Henüz yeterli veri yok"),
+		card("Hangi reklamlar izleniyor?", `${Ara}, oyuncunun dokunduğu teklif`, hbars(s.ad_places.map((p) => ({ t: PLACE[p.k] || p.k, n: Number(p.n) }))), "Bu aralıkta reklam yok"),
+		card("Modlar", `Ana bölümler dışında ne oynanıyor, ${ara}`, hbars(s.modes.map((m) => ({ t: MODE[m.k] || m.k, n: Number(m.n), x: `${fmt(m.n)} oyun · ${fmt(m.u)} oyuncu` }))), "Bu aralıkta mod oynanmadı"),
+		card("Oyun sürümü", "Son 7 günde oyunu açanlar", hbars(s.versions.slice(0, 6).map((v) => ({ t: v.v, n: Number(v.n) }))), "Son 7 günde giren yok"),
+		card("Cihaz ve dil", "Bütün oyuncular. Mac: bizim denemelerimiz.", hbars([...Object.entries(cihaz).map(([t, n]) => ({ t, n })), ...Object.entries(dil).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t, n]) => ({ t: "Dil: " + t, n }))]), "Veri yok"));
+	players();
+	// Bölümler
+	const lv = s.levels, bitti = lv.reduce((a, l) => a + Number(l.won), 0), can = lv.reduce((a, l) => a + Number(l.fails), 0), gid = s.quit.reduce((a, q) => a + Number(q.n), 0);
+	$("lvStats").replaceChildren(stat(s.top_level ? "Bölüm " + fmt(s.top_level) : "-", "En ileri oyuncu", "Şu an en ileride olanın bölümü"), stat(fmt(dd.reduce((a, d) => a + Number(d.wins), 0)), "Biten bölüm", ara),
+		stat(fmt(can), "Canı biten", bitti + can ? `Denemelerin %${pct(can, bitti + can)}'i` : ara), stat(fmt(gid), "Bırakan oyuncu", s.players ? `7+ gündür yok (oyuncuların %${pct(gid, s.players)})` : "7+ gündür açmayan"));
+	const rate = (l) => { const p = Math.min(100, pct(l.won, l.started)), r = el("span"), w = el("span", "rate"), i = el("i"); i.style.width = p + "%"; i.style.background = p < 50 ? "var(--bad)" : p < 75 ? "var(--gold)" : "var(--good)"; w.append(i); r.append(w, "%" + p); return r; };
+	const zor = lv.filter((l) => l.started >= 3).sort((a, b) => a.won / a.started - b.won / b.started || b.fails - a.fails).slice(0, 20), w = zor[0];
+	put("hardSay", w ? sayBox(`En çok takılınan: Bölüm ${w.level}. Başlayan ${fmt(w.started)} kişiden ${fmt(w.won)} tanesi bitirdi (%${pct(w.won, w.started)}).`) : null, "");
+	if (!w) $("hardSay").replaceChildren();
+	put("hard", table(["Bölüm", "#Başlayan", "#Bitiren", "Bitirme oranı", "#Canı biten", "#Yarıda bırakan", "#Ortalama süre"], zor.map((l) =>
+		["Bölüm " + l.level, fmt(l.started), fmt(l.won), rate(l), fmt(l.fails), fmt(l.quits), dur(l.avg_secs)])), "Henüz yeterli oyuncu yok");
+	put("quit", hbars(s.quit.slice().sort((a, b) => b.n - a.n).slice(0, 12).map((q) => ({ t: q.cur ? `Bölüm ${q.cur}` : "Hiç başlamadı", n: Number(q.n) }))), "Bırakan yok");
+	put("allLv", table(["Bölüm", "#Başlayan", "#Bitiren", "#Canı biten", "#Süre"], lv.map((l) => ["Bölüm " + l.level, fmt(l.started), fmt(l.won), fmt(l.fails), dur(l.avg_secs)])), "Bu aralıkta bölüm oynanmadı");
+	// Satın almalar
+	const enc = s.buys[0];
+	$("saleStats").replaceChildren(stat(fmt(sat), "Satın alma", ara), stat(fmt(s.buyers), "Satın alan oyuncu", s.active ? `Oynayanların %${pct(s.buyers, s.active)}'i` : ara),
+		stat(enc ? PRODUCT[enc.k] || enc.k : "-", "En çok satılan", enc ? fmt(enc.n) + " kez" : "Henüz yok"), stat(fmt((s.buys.find((b) => b.k === "noads") || {}).n), "Reklamları kaldır", ara));
+	put("buys", hbars(s.buys.map((b) => ({ t: PRODUCT[b.k] || b.k, n: Number(b.n) }))), "Henüz satın alma yok");
+	put("salesNote", el("div", "sub", "Bu panel kaç kez, neyin alındığını gösterir. Kazanılan para App Store Connect'teki Trends sayfasında ve Google Play Console'da, reklam geliri LevelPlay'dedir."));
+	put("sales", table(["Oyuncu", "Ne aldı", "Ne zaman"], s.sales.map((x) => [who(x.id), PRODUCT[x.k] || x.k || "?", at(x.at)])), "Henüz satın alma yok");
+	// Reklam ve yardım
+	const iste = s.ad_places.reduce((t, x) => t + Number(x.n), 0), hp = (k) => s.helps.find((h) => h.k === k) || {};
+	$("adStats").replaceChildren(stat(fmt(s.ads.watched), "İzlenen reklam", ara), stat(fmt(s.ads.viewers), "İzleyen kişi", s.active ? `Oynayanların %${pct(s.ads.viewers, s.active)}'i` : ara),
+		stat(fmt(s.ads.skipped), "Yarıda kapatılan", iste ? `İstenen ${fmt(iste)} reklamdan; ${fmt(s.ads.not_ready)} kez reklam hazır değildi` : ara),
+		stat(fmt(Number(hp("hint_used").n || 0) + Number(hp("wand_used").n || 0)), "Yardım kullanımı", `${fmt(hp("hint_used").n)} ipucu, ${fmt(hp("wand_used").n)} değnek`));
+	put("places", hbars(s.ad_places.map((p) => ({ t: PLACE[p.k] || p.k, n: Number(p.n) }))), "Henüz reklam izlenmedi");
+	put("helps", hbars(s.helps.map((h) => ({ t: HELP[h.k] || h.k, n: Number(h.n), x: `${fmt(h.n)} kez · ${fmt(h.u)} oyuncu` }))), "Bu aralıkta yardım kullanılmadı");
+	// Modlar ve etkinlik
+	const xm = s.xmas || {};
+	$("xmStats").replaceChildren(stat(fmt(s.modes.reduce((a, m) => a + Number(m.n), 0)), "Mod oyunu", ara), stat(fmt(xm.opened), "Etkinliği açan", ara),
+		stat(fmt(xm.players), "Fener çözen", `${fmt(xm.wins)} fener`), stat(fmt(xm.done), "12 fenerin hepsi", xm.players ? `Çözenlerin %${pct(xm.done, xm.players)}'i` : ara));
+	put("modeList", table(["Mod", "#Oynanma", "#Oyuncu"], s.modes.map((m) => [MODE[m.k] || m.k || "?", fmt(m.n), fmt(m.u)])), "Bu aralıkta mod oynanmadı");
+	put("xmas", xm.opened || xm.players ? hbars([{ t: "Açtı", n: Number(xm.opened || 0) }, { t: "En az 1 fener", n: Number(xm.players || 0) }, { t: "12 fenerin hepsi", n: Number(xm.done || 0) }].map((x, i, a) => ({ ...x, x: `${fmt(x.n)} kişi` + (i ? ` · %${pct(x.n, a[0].n)}` : "") })))
+		: null, "Bu aralıkta etkinlik açılmadı");
 }
-
-function renderChart(daily) {
-	const box = $("chart");
-	if (!daily.length || !daily.some((d) => d.active)) return box.replaceChildren(el("div", "empty", "Bu aralıkta kimse oynamadı."));
-	const W = Math.max(320, box.clientWidth || 1000), H = 220, L = 34, B = 26, T = 10, n = daily.length;
-	const max = Math.max(1, ...daily.map((d) => d.active));
-	const step = Math.max(1, Math.ceil(max / 4)), top = step * Math.ceil(max / step);
-	const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-	svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-	const mk = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
-	const y = (v) => T + (H - T - B) * (1 - v / top);
-	for (let v = 0; v <= top; v += step) {
-		svg.append(mk("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: "#e4e7ec", "stroke-width": 1 }));
-		const t = mk("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "#8a93a3" }); t.textContent = v; svg.append(t);
-	}
-	const slot = (W - L) / n, bw = Math.min(46, slot * 0.66);
-	const every = Math.ceil(n / Math.max(2, Math.floor(W / 70)));
-	daily.forEach((d, i) => {
-		const x = L + slot * i + (slot - bw) / 2, ret = Math.max(0, d.active - d.new), nw = Math.min(d.new, d.active);
-		const g = mk("g", {});
-		g.append(mk("rect", { x, y: y(d.active), width: bw, height: y(nw) - y(d.active), fill: "#b9cdf9", rx: 2 }));
-		g.append(mk("rect", { x, y: y(nw), width: bw, height: y(0) - y(nw), fill: "#2f6fed", rx: 2 }));
-		g.append(mk("rect", { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: "transparent" }));
-		const text = `${dayName(d.day)}: ${d.active} kişi oynadı (${nw} yeni, ${ret} geri gelen), ${d.wins} bölüm bitirildi`;
-		g.addEventListener("mousemove", (e) => showTip(e, text)); g.addEventListener("mouseleave", hideTip);
-		svg.append(g);
-		if (i % every === 0 || i === n - 1) {
-			const t = mk("text", { x: L + slot * i + slot / 2, y: H - 6, "text-anchor": "middle", "font-size": 12, fill: "#8a93a3" });
-			t.textContent = dayName(d.day); svg.append(t);
-		}
-	});
-	box.replaceChildren(svg);
+function chart() {
+	seg("chartSeg", CH, ch, (k) => { ch = k; chart(); }); $("chartTitle").textContent = CH[ch][1]; $("chartSub").textContent = CH[ch][2];
+	const val = (x) => ch === "mins" ? Math.round(Number(x.secs) / 60) : Number(x[ch] || 0);
+	const d = data.daily, max = Math.max(1, ...d.map(val)), her = Math.ceil(d.length / Math.max(3, Math.floor(($("chart").clientWidth || 800) / 58)));
+	put("chart", d.map((x, i) => { const v = val(x), son = i === d.length - 1, c = el("div", "col" + (v ? "" : " zero") + (son ? " today" : "")), b = el("div", "bar"); b.style.height = 78 * v / max + "%"; c.title = `${day(x.day)}: ${fmt(v)}`;
+		c.append(el("span", null, v && d.length <= 31 ? fmt(v) : ""), b, el("span", "day" + (!son && (d.length - 1 - i) % her ? " h" : ""), son ? "Bugün" : day(x.day))); return c; }));
+	if (!d.length) $("chart").firstChild.style.cssText = "margin:auto";
 }
-
-function renderProgress(prog) {
-	const buckets = [[1, 1, "Bölüm 1"], [2, 5, "Bölüm 2-5"], [6, 10, "Bölüm 6-10"], [11, 25, "Bölüm 11-25"], [26, 50, "Bölüm 26-50"],
-		[51, 100, "Bölüm 51-100"], [101, 200, "Bölüm 101-200"], [201, 1e9, "Bölüm 201+"]];
-	const total = prog.reduce((s, x) => s + Number(x.n), 0);
-	if (!total) { $("progSay").replaceChildren(); return $("prog").replaceChildren(el("div", "empty", "Henüz veri yok.")); }
-	const list = buckets.map(([a, b, label]) => ({ label, n: prog.filter((x) => Math.max(1, x.cur) >= a && Math.max(1, x.cur) <= b).reduce((s, x) => s + Number(x.n), 0) }));
-	while (list.length > 4 && list[list.length - 1].n === 0) list.pop();
-	hbars($("prog"), list);
-	// ortanca
-	let acc = 0, med = 1;
-	for (const x of prog) { acc += Number(x.n); if (acc >= total / 2) { med = Math.max(1, x.cur); break; } }
-	const past10 = prog.filter((x) => x.cur > 10).reduce((s, x) => s + Number(x.n), 0);
-	$("progSay").replaceChildren(el("div", "say", `Oyuncuların yarısı ${med}. bölümde ya da daha geride. ${fmt(past10)} kişi (%${pctN(past10, total)}) 10. bölümü geçti.`));
+function players() {
+	seg("plFilters", FILT, filt, (k) => { filt = k; shown = 50; players(); });
+	const q = $("q").value.trim().replace(/^#/, "").toLowerCase(), f = SORT[sort][1];
+	const l = data.list.filter((p) => FILT[filt][1](p) && (!q || p.id.startsWith(q))).sort((a, b) => f(b) - f(a));
+	$("plCount").textContent = data.list.length ? `${fmt(l.length)} oyuncu${l.length > shown ? `, ${shown} tanesi gösteriliyor` : ""}${data.list.length >= 500 ? " (son görülen 500 oyuncu içinde)" : ""}` : "";
+	put("players", l.slice(0, shown).map(item), data.list.length ? "Bu seçimle oyuncu yok" : "Henüz oyuncu yok");
+	$("plMore").classList.toggle("hidden", l.length <= shown);
 }
-
-function renderMoney(s) {
-	const a = s.ads || {}, buys = s.buys || [], places = s.ad_places || [];
-	const box = $("money"), rows = [];
-	rows.push(["İzlenen reklam", fmt(a.watched), `${fmt(a.viewers)} farklı kişi`]);
-	rows.push(["Yarıda kapatılan reklam", fmt(a.skipped), "Ödül verilmedi"]);
-	rows.push(["Reklam hazır değildi", fmt(a.not_ready), a.not_ready ? "Oyuncu istedi ama reklam gelmedi" : ""]);
-	const nb = buys.reduce((t, b) => t + Number(b.n), 0);
-	rows.push(["Satın alma", fmt(nb), buys.map((b) => `${PRODUCT[b.k] || b.k} ×${b.n}`).join(", ")]);
-	const parts = [table([{ t: "" }, { t: "Adet", n: 1 }, { t: "" }], rows)];
-	if (places.length) {
-		const h = el("div", null); h.style.cssText = "margin:16px 0 6px;font-weight:600;font-size:14px"; h.textContent = "Reklam neden istendi?";
-		const b = el("div");
-		hbars(b, places.map((p) => ({ label: PLACE[p.k] || p.k, n: Number(p.n) })));
-		b.querySelectorAll(".n").forEach((x) => x.textContent = x.textContent.replace(" kişi", ""));
-		b.querySelectorAll(".hbar").forEach((x) => x.style.gridTemplateColumns = "200px 1fr 80px");
-		parts.push(h, b);
-	}
-	box.replaceChildren(...parts);
+function item(p) {
+	const it = el("div", "list-item"), g = el("div", "grow"), top = el("div", "top"), ad = el("b", null, "#" + p.id), on = Date.now() - new Date(p.last) < 9e5, gone = Date.now() - new Date(p.last) > 7 * GUN;
+	it.style.setProperty("--c", p.buys ? "var(--good)" : on ? "var(--accent)" : gone ? "var(--line2)" : "var(--dim)");
+	if (on) ad.append(el("span", "badge on-now", "Çevrimiçi"));
+	if (Date.now() - new Date(p.first) < GUN) ad.append(el("span", "badge new", "Yeni"));
+	if (p.buys) ad.append(el("span", "badge buyer", `${p.buys} satın alma`));
+	if (p.p === "macos" || p.p === "windows") ad.append(el("span", "badge test", "Deneme"));
+	if (gone) ad.append(el("span", "badge gone", "Bırakmış"));
+	top.append(ad, el("span", "meta", p.cur ? `Bölüm ${fmt(p.cur)}` : "Henüz bölüm yok"));
+	const fc = el("div", "facts");
+	[["Son görülme", ago(p.last)], ["İlk geliş", day(p.first)], ["Oynama", dur(p.play)], ["Oturum", p.sess == null ? "-" : fmt(p.sess)], ["Gün", p.pdays == null ? "-" : fmt(p.pdays)], ["Biten", fmt(p.wins)], ["Canı biten", p.fails == null ? "-" : fmt(p.fails)], ["Reklam", fmt(p.ads)]]
+		.forEach(([k, v]) => { const x = el("span", null, k + " "); x.append(el("b", null, v)); fc.append(x); });
+	g.append(top, fc, el("div", "meta", [PLAT[p.p] || p.p || "?", p.v || "?", (p.l || "?").toUpperCase()].join(" · ")));
+	it.append(el("div", "avatar", p.cur ? (p.cur > 999 ? "999+" : p.cur) : "-"), g);
+	it.onclick = () => inspect(p.id);
+	return it;
 }
-
-function renderHard(levels) {
-	const box = $("hard");
-	const enough = levels.filter((l) => l.started >= 3);
-	const pool = (enough.length >= 3 ? enough : levels.filter((l) => l.started >= 1));
-	if (!pool.length) { $("hardSay").replaceChildren(); return box.replaceChildren(el("div", "empty", "Henüz yeterli veri yok.")); }
-	const list = pool.map((l) => ({ ...l, p: pctN(l.won, l.started) })).sort((a, b) => (a.p ?? 0) - (b.p ?? 0) || b.started - a.started).slice(0, 8);
-	const w = list[0];
-	$("hardSay").replaceChildren(el("div", "say", enough.length >= 3
-		? `En çok takılınan: Bölüm ${w.level}. Başlayan ${w.started} kişiden ${w.won} tanesi bitirdi (%${w.p}).`
-		: "Henüz az oyuncu var; bir bölümün zor olduğunu söylemek için en az 3 kişinin başlaması gerekiyor. Şimdilik elde olan veri gösteriliyor."));
-	box.replaceChildren(table([{ t: "Bölüm" }, { t: "Başlayan", n: 1 }, { t: "Bitiren", n: 1 }, { t: "Bitirme oranı" }, { t: "Canı biten", n: 1 }, { t: "Yarıda bırakan", n: 1 }, { t: "Ortalama süre", n: 1 }],
-		list.map((l) => [`Bölüm ${l.level}`, fmt(l.started), fmt(l.won), rate(l.p), fmt(l.fails), fmt(l.quits), l.avg_secs == null ? "-" : dur(l.avg_secs)])));
+function evText(e) {
+	const d = e.d || {}, r = [];
+	if (d.level != null) r.push("Bölüm " + Math.round(d.level));
+	if (d.lvl != null) r.push("Bölüm " + Math.round(d.lvl) + "'de");
+	if (d.mode) r.push(MODE[d.mode] || d.mode);
+	if (d.n != null && d.mode) r.push(Math.round(d.n) + ". bulmaca");
+	if (d.ev === "xmas") r.push(d.n != null ? `${Math.round(d.n)}. fener (${Math.round(d.total || 0)}/12)` : "Yılbaşına 12 Fener");
+	if (d.stars != null) r.push("★".repeat(Math.round(d.stars)));
+	if (d.place) r.push(PLACE[d.place] || d.place);
+	if (d.product) r.push(PRODUCT[d.product] || d.product);
+	if (d.step != null) r.push("adım " + d.step);
+	if (d.secs != null) r.push(dur(d.secs));
+	return r.join(" · ");
 }
-
-function renderPlayers() {
-	const all = (data && data.list) || [];
-	if (!all.length) { $("moreBox").replaceChildren(); return $("players").replaceChildren(el("div", "empty", "Henüz oyuncu yok.")); }
-	const key = { last: (p) => new Date(p.last).getTime(), cur: (p) => p.cur, play: (p) => p.play, wins: (p) => p.wins, first: (p) => new Date(p.first).getTime() }[sortKey];
-	const list = all.slice().sort((a, b) => key(b) - key(a));
-	const shown = showAll ? list : list.slice(0, 25);
-	$("players").replaceChildren(table(
-		[{ t: "Oyuncu" }, { t: "Bulunduğu bölüm", n: 1, k: "cur" }, { t: "Bitirdiği bölüm", n: 1, k: "wins" }, { t: "Toplam süre", n: 1, k: "play" },
-			{ t: "Reklam", n: 1 }, { t: "Satın alma" }, { t: "Cihaz" }, { t: "İlk geliş", k: "first" }, { t: "Son görülme", k: "last" }],
-		shown.map((p) => {
-			const buy = p.buys ? el("span", "tag buy", `${p.buys} kez`) : el("span", "tag", "yok");
-			return ["#" + p.id, p.cur ? `Bölüm ${fmt(p.cur)}` : "-", fmt(p.wins), dur(p.play), fmt(p.ads), buy,
-				`${PLAT[p.p] || p.p || "?"} · ${p.v || "?"}`, dayName(p.first), ago(p.last)];
-		})));
-	const mb = $("moreBox");
-	if (list.length > 25) {
-		const b = el("button", "link", showAll ? "Daha az göster" : `Tümünü göster (${list.length})`);
-		b.onclick = () => { showAll = !showAll; renderPlayers(); };
-		mb.replaceChildren(b);
-	} else mb.replaceChildren();
+async function inspect(id) {
+	$("inspect").classList.remove("hidden"); $("inName").textContent = "#" + id; $("inSub").textContent = ""; $("inBody").replaceChildren(); say("inMsg", "Yükleniyor…");
+	let x;
+	try { x = await rpc("admin_lumi_player", { p_id: id }); }
+	catch (e) { return say("inMsg", /admin_lumi_player/.test(e.message) ? "Oyuncu ayrıntısı için 0004_panel_detay.sql Supabase'de çalıştırılmalı." : e.message, "err"); }
+	if (!x) return say("inMsg", "Bu oyuncu bulunamadı.", "err");
+	say("inMsg", "");
+	$("inSub").textContent = `${PLAT[x.p] || x.p || "?"} · ${x.v || "?"} · ${(x.l || "?").toUpperCase()} · ilk geliş ${at(x.first)} · son görülme ${ago(x.last)}`;
+	const st = el("div", "stats");
+	st.append(stat(x.purchases.length ? fmt(x.purchases.length) : "Yok", "Satın alma"), stat(dur(x.play), "Toplam oynama"), stat(x.cur ? "Bölüm " + fmt(x.cur) : "-", "Bulunduğu bölüm"),
+		stat(fmt(x.wins), "Biten bölüm"), stat(fmt(x.fails), "Canı biten"), stat(fmt(x.ads), "İzlenen reklam"), stat(fmt(x.hints + x.wands), "Yardım", `${fmt(x.hints)} ipucu, ${fmt(x.wands)} değnek`), stat(fmt(x.pdays), "Oynadığı gün", `${fmt(x.sessions)} oturum`));
+	$("inBody").append(st,
+		card("Satın aldıkları", "En yeni üstte", table(["Ne aldı", "Ne zaman"], x.purchases.map((b) => [PRODUCT[b.k] || b.k || "?", at(b.at)])), "Satın alması yok"),
+		card("Gün gün", "Oynadığı son 30 gün", table(["Gün", "#Oturum", "#Süre", "#Biten", "#Canı biten", "#Reklam"], x.days.map((d) => [day(d.day), fmt(d.sessions), dur(d.secs), fmt(d.wins), fmt(d.fails), fmt(d.ads)]))),
+		card("Bölümler", "Oynadığı son 30 bölüm, en ileri üstte", table(["Bölüm", "#Deneme", "#Bitirdi", "#Canı bitti", "Yıldız", "#En iyi süre"], x.levels.map((l) => ["Bölüm " + l.level, fmt(l.tries), fmt(l.won), fmt(l.fails), l.stars ? "★".repeat(l.stars) : "-", dur(l.best)])), "Henüz bölüm oynamadı"),
+		card("Son hareketler", "Son 100 olay, en yeni üstte", table(["Zaman", "Ne oldu", "Ayrıntı"], x.events.map((e) => [at(e.at), EV[e.n] || e.n, evText(e)]))));
 }
-
-let rzT = 0;
-window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => data && renderChart(data.daily || []), 150); });
-
+let rz = 0; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(chart, 150); });
 start();
 </script>
 </body>
