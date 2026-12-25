@@ -477,6 +477,17 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 				</div>
 				<div class="msg" id="setMsg"></div>
 			</div>
+			<!-- 2026-12-25: "Yeni sürüm var" penceresi (0024_latest_version.sql); sunucuda ayar yoksa kart gizli -->
+			<div class="card hidden" id="verCard">
+				<h2>Yeni sürüm uyarısı</h2>
+				<p class="sub">Mağazada yayında olan en yeni sürümü yaz. Daha eski sürümle oynayanlara günde en çok bir kez "Yeni sürüm var" penceresi çıkar (oyun 1.1.1 ve sonrasında). Boş = uyarı kapalı. Sürüm mağazada görünmeden yazma.</p>
+				<div class="row">
+					<div><label for="verIos">iPhone</label><input id="verIos" maxlength="11" placeholder="kapalı"></div>
+					<div><label for="verAnd">Android</label><input id="verAnd" maxlength="11" placeholder="kapalı"></div>
+					<button id="verSave" class="fit">Kaydet</button>
+				</div>
+				<div class="msg" id="verMsg"></div>
+			</div>
 			<div class="card">
 				<h2>Yasaklı kelimeler</h2>
 				<p class="sub">Oyuncu adlarında. Yalnız a-z harfleri; "izin ver" bir kelimeyi listeden muaf tutar.</p>
@@ -505,18 +516,24 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 		<!-- HEDİYE + PROMOSYON KODLARI (supabase/migrations/0014_mailbox.sql). 2026-11-03: yalnız promosyon kodu.
 		     2026-12-04 (Feridun: "panelden seçtiğim oyuncuya hediye gönderimi"): tek oyuncuya doğrudan hediye (admin_mail_send). -->
 		<section data-page="mail" class="hidden">
-			<div class="page-head"><div><h1>Hediyeler</h1><p>Bir oyuncuya doğrudan hediye gönder ya da promosyon kodu oluştur</p></div><button id="refreshMail" class="ghost">Yenile</button></div>
+			<div class="page-head"><div><h1>Hediyeler</h1><p>Bir oyuncuya, iPhone / Android oyuncularına ya da herkese hediye gönder; promosyon kodu oluştur</p></div><button id="refreshMail" class="ghost">Yenile</button></div>
 			<div class="card">
-				<h2>Oyuncuya hediye gönder</h2>
+				<h2>Hediye gönder</h2>
 				<p class="sub">Hediye oyuncunun Posta Kutusu'na düşer, "Al" ile alır. Oyunda yeni sürüm gerekmez. Oyuncu ID'sini Oyuncular sayfasından (⋯ &gt; Hediye gönder) ya da geri bildirimden alabilirsin.</p>
+				<!-- 2026-12-25 (Feridun: "sadece ios kullanıcılarının hepsine hediye"): alıcı seçimi, 0023_mail_audience.sql -->
 				<div class="row">
-					<div style="flex:2 1 220px"><label for="gfTo">Oyuncu ID</label><input id="gfTo" maxlength="24" placeholder="ör. RH-7K3QX9" style="text-transform:uppercase"></div>
+					<div><label for="gfWho">Kime</label><select id="gfWho"><option value="one">Tek oyuncu</option><option value="iOS">Bütün iPhone oyuncuları</option><option value="Android">Bütün Android oyuncuları</option><option value="all">Bütün oyuncular</option></select></div>
+					<div class="gf-many hidden"><label for="gfVerOp">Oyun sürümü</label><select id="gfVerOp"><option value="">Fark etmez</option><option value="lt">Şundan eski olanlar</option><option value="ge">Şu sürüm ve üstü</option></select></div>
+					<div class="gf-ver hidden"><label for="gfVer">Sürüm</label><input id="gfVer" maxlength="16" placeholder="ör. 1.1.0" inputmode="decimal"></div>
+				</div>
+				<div class="row">
+					<div id="gfToBox" style="flex:2 1 220px"><label for="gfTo">Oyuncu ID</label><input id="gfTo" maxlength="24" placeholder="ör. RH-7K3QX9" style="text-transform:uppercase"></div>
 					<div><label for="gfDays">Kaç gün içinde alınabilir</label><input id="gfDays" type="number" min="1" max="365" value="30"></div>
 				</div>
-				<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="gfAll" style="width:auto"> Tek oyuncuya değil, bütün oyunculara gönder</label>
+				<p class="muted small" id="gfCount" style="margin:10px 0 0"></p>
 				<label for="gfTitle">Oyuncunun göreceği başlık</label><input id="gfTitle" maxlength="80" placeholder="Hediye">
 				<label for="gfBody">Mesaj metni</label><textarea id="gfBody" maxlength="600" placeholder="İsteğe bağlı, ör. Hata bildirimin için teşekkürler!"></textarea>
-				<label>Ödül (en az 1, en fazla 6 tür)</label><div class="grant-grid" id="gfGrant"></div>
+				<label>Ödül (en fazla 6 tür; toplu gönderimde hepsi 0 ise mesaj ödülsüz duyuru olur)</label><div class="grant-grid" id="gfGrant"></div>
 				<div class="row" style="margin-top:16px;align-items:center">
 					<p class="muted small" style="margin:0;flex:3 1 260px" id="gfPreview"></p>
 					<button class="primary fit" id="gfSend">Hediyeyi gönder</button>
@@ -1482,12 +1499,33 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("insp
 
 // --- ayarlar ---
 let settings = {};
+// Sürüm <-> sayı (oyundaki UpdateMath.code ile aynı): 1.1.1 = 1001001; 0 = kapalı.
+function verText(n) { n = Number(n) || 0; return n ? `${Math.floor(n / 1e6)}.${Math.floor(n / 1e3) % 1e3}.${n % 1e3}` : ""; }
+function verCode(t) { const m = /^(\d{1,3})\.(\d{1,3})(?:\.(\d{1,3}))?$/.exec(t); return m ? m[1] * 1e6 + m[2] * 1e3 + Number(m[3] || 0) : t === "" ? 0 : null; }
+$("verSave").onclick = async () => {
+	const ios = verCode($("verIos").value.trim()), and = verCode($("verAnd").value.trim());
+	if (ios === null || and === null) return say("verMsg", "Sürümü 1.1.1 biçiminde yaz ya da boş bırak.", "err");
+	const old = [Number(settings.latest_ios) || 0, Number(settings.latest_android) || 0];
+	if (ios === old[0] && and === old[1]) return say("verMsg", "Değişiklik yok.");
+	const line = (n, v) => `${n}: ${v ? verText(v) + " sürümünden eski olanlara uyarı çıkar" : "uyarı kapalı"}`;
+	if (!await ask("Uyarı kaydedilsin mi?", `${line("iPhone", ios)}. ${line("Android", and)}. Sürümün mağazada yayında olduğundan emin ol.`, { yes: "Kaydet" })) return;
+	try {
+		for (const [k, v, o] of [["latest_ios", ios, old[0]], ["latest_android", and, old[1]]]) {
+			if (v === o) continue;
+			const r = await rpc("admin_setting_set", { p_key: k, p_value: v });
+			if (!r.ok) return say("verMsg", errText(r), "err");
+		}
+		say("verMsg", ""); toast("Kaydedildi.", "good"); loadSettings();
+	} catch (e) { say("verMsg", e.message, "err"); }
+};
 async function loadSettings() {
 	try {
 		settings = await rpc("admin_settings");
 		const cal = Number(settings.calendar_events ?? 1) !== 0;
 		$("calBtn").classList.toggle("on", cal);
 		$("calText").textContent = cal ? "Açık" : "Kapalı (yalnız paneldeki etkinlikler)";
+		$("verCard").classList.toggle("hidden", !("latest_ios" in settings));
+		$("verIos").value = verText(settings.latest_ios); $("verAnd").value = verText(settings.latest_android);
 		$("nickD").value = Math.round(Number(settings.nickname_change_sec ?? 86400) / 86400);
 		const words = await rpc("admin_words");
 		const modeName = { contains: "içinde", exact: "tam", allow: "izin" };
@@ -1615,8 +1653,9 @@ buildGrantInputs($("pcGrant"), promoPreview);
 $("pcCode").oninput = $("pcMax").oninput = $("pcDays").oninput = promoPreview;
 $("pcRandom").onclick = () => { $("pcCode").value = randomCode(); promoPreview(); };
 $("refreshMail").onclick = () => loadMail();
-const MAIL_ERR = { bad_grant: "Ödül geçersiz.", bad_code: "Kod 3-24 karakter olmalı: A-Z, 0-9, _ ve -.", exists: "Bu kod zaten var." };
+const MAIL_ERR = { bad_grant: "Ödül geçersiz.", bad_audience: "Alıcı seçimi geçersiz.", bad_code: "Kod 3-24 karakter olmalı: A-Z, 0-9, _ ve -.", exists: "Bu kod zaten var." };
 function mailErr(e) {
+	if (/admin_mail_audience|p_platform/.test(e.message)) return "Alıcı seçimi sunucuda yok: supabase/migrations/0023_mail_audience.sql çalıştırılmalı.";
 	return /mail|promo/.test(e.message) && /function|does not exist|404/.test(e.message) ? "Posta tabloları yok: supabase/migrations/0014_mailbox.sql çalıştırılmalı." : e.message;
 }
 $("pcCreate").onclick = async () => {
@@ -1636,35 +1675,68 @@ $("pcCreate").onclick = async () => {
 		loadMail();
 	} catch (e) { say("pcMsg", mailErr(e), "err"); }
 };
-// --- doğrudan hediye (2026-12-04) ---
+// --- doğrudan hediye (2026-12-04) + alıcı seçimi (2026-12-25, 0023_mail_audience.sql) ---
+const PLATFORM_TR = { iOS: "iPhone oyuncuları", Android: "Android oyuncuları" };
+const verOk = (v) => /^\d{1,4}(\.\d{1,4}){1,3}$/.test(v);
+function giftAudience() {
+	const who = $("gfWho").value, op = who === "one" ? "" : $("gfVerOp").value;
+	return { one: who === "one", platform: PLATFORM_TR[who] ? who : null, op: op || null, ver: op ? $("gfVer").value.trim() : null };
+}
+function audienceText(platform, op, ver) {
+	return `Bütün ${PLATFORM_TR[platform] || "oyuncular"}${op ? ` (${ver} ${op === "lt" ? "sürümünden eski" : "ve üstü"})` : ""}`;
+}
+let gfCountKey = "", gfCountTimer = 0;
+// Seçime uyan oyuncu sayısı; yalnız seçim değişince sorulur.
+function giftCount() {
+	const a = giftAudience(), key = a.one || (a.op && !verOk(a.ver)) ? "" : JSON.stringify(a);
+	if (key && key === gfCountKey) return;
+	gfCountKey = key; clearTimeout(gfCountTimer); $("gfCount").textContent = "";
+	if (!key) return;
+	gfCountTimer = setTimeout(async () => {
+		let txt;
+		try {
+			const r = await rpc("admin_mail_audience", { p_platform: a.platform, p_ver_op: a.op, p_ver: a.ver });
+			txt = `Şu an ${r.total} oyuncu bu gruba giriyor, ${r.active_7d} tanesi son 7 günde oynadı.${a.op === "ge" ? " Sonradan güncelleyenler de alır." : ""}`;
+		} catch (e) { txt = mailErr(e); }
+		if (gfCountKey === key) $("gfCount").textContent = txt;
+	}, 350);
+}
 function giftPreview() {
-	const all = $("gfAll").checked, to = $("gfTo").value.trim().toUpperCase(), days = Number($("gfDays").value) || 30;
-	$("gfTo").disabled = all;
+	const a = giftAudience(), to = $("gfTo").value.trim().toUpperCase(), days = Number($("gfDays").value) || 30;
+	$("gfToBox").classList.toggle("hidden", !a.one);
+	document.querySelectorAll(".gf-many").forEach((x) => x.classList.toggle("hidden", a.one));
+	document.querySelectorAll(".gf-ver").forEach((x) => x.classList.toggle("hidden", !a.op));
 	const g = readGrant($("gfGrant"));
-	$("gfPreview").textContent = `${all ? "BÜTÜN OYUNCULAR" : to || "ID"}: ${grantText(g)} · ${days} gün içinde alınabilir`;
+	$("gfPreview").textContent = `${a.one ? to || "ID" : audienceText(a.platform, a.op, a.ver || "?")}: ${grantText(g)} · ${days} gün içinde alınabilir`;
 	say("gfMsg", grantTooBig(g) ? TOO_BIG_MSG : "", grantTooBig(g) ? "err" : null);
+	giftCount();
 }
 buildGrantInputs($("gfGrant"), giftPreview);
-$("gfTo").oninput = $("gfDays").oninput = $("gfAll").onchange = giftPreview;
-function giftTo(id) { openTab("mail"); $("gfAll").checked = false; $("gfTo").value = id || ""; giftPreview(); $("gfTitle").focus(); }
+$("gfTo").oninput = $("gfDays").oninput = $("gfVer").oninput = $("gfWho").onchange = $("gfVerOp").onchange = giftPreview;
+function giftTo(id) { openTab("mail"); $("gfWho").value = "one"; $("gfTo").value = id || ""; giftPreview(); $("gfTitle").focus(); }
 $("gfSend").onclick = async () => {
-	const all = $("gfAll").checked, grant = readGrant($("gfGrant"));
+	const a = giftAudience(), grant = readGrant($("gfGrant")), body = $("gfBody").value;
 	let to = $("gfTo").value.trim().toUpperCase();
 	if (/^[A-Z0-9]{6}$/.test(to)) to = "RH-" + to; // "RH-" yazılmadıysa ekle
-	const title = $("gfTitle").value.trim() || "Hediye", days = Math.min(Math.max(Number($("gfDays").value) || 30, 1), 365);
-	if (!all && !to) return say("gfMsg", "Oyuncu ID'sini yaz.", "err");
-	if (!grant) return say("gfMsg", "En az bir ödül gir.", "err");
+	const title = $("gfTitle").value.trim() || (grant ? "Hediye" : "Duyuru"), days = Math.min(Math.max(Number($("gfDays").value) || 30, 1), 365);
+	if (a.one && !to) return say("gfMsg", "Oyuncu ID'sini yaz.", "err");
+	if (a.op && !verOk(a.ver)) return say("gfMsg", "Sürümü 1.1.0 biçiminde yaz.", "err");
+	if (!grant && a.one) return say("gfMsg", "En az bir ödül gir.", "err");
+	if (!grant && !body.trim()) return say("gfMsg", "Ödül gir ya da duyuru için mesaj metni yaz.", "err");
 	if (grantTooBig(grant)) return say("gfMsg", TOO_BIG_MSG, "err");
-	const who = all ? "BÜTÜN oyunculara" : `${to} oyuncusuna`;
-	if (!await ask("Hediye gönderilsin mi?", `${who}: ${grantText(grant)}. Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz.`,
-		{ yes: "Gönder", danger: all })) return;
+	const who = a.one ? `${to} oyuncusu` : audienceText(a.platform, a.op, a.ver), what = grant ? grantText(grant) : "ödülsüz duyuru";
+	if (!await ask(grant ? "Hediye gönderilsin mi?" : "Duyuru gönderilsin mi?",
+		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." : "Posta Kutusu'nda görünür."}`,
+		{ yes: "Gönder", danger: !a.one })) return;
 	say("gfMsg", "Gönderiliyor…");
 	try {
-		const r = await rpc("admin_mail_send", { p_public_id: all ? null : to, p_title: title, p_body: $("gfBody").value, p_grant: grant, p_days: days });
+		const args = { p_public_id: a.one ? to : null, p_title: title, p_body: body, p_grant: grant, p_days: days };
+		if (a.platform || a.op) Object.assign(args, { p_platform: a.platform, p_ver_op: a.op, p_ver: a.ver });
+		const r = await rpc("admin_mail_send", args);
 		if (!r.ok) return say("gfMsg", r.error === "player_not_found" ? `${to} ID'li oyuncu bulunamadı.` : MAIL_ERR[r.error] || r.error, "err");
-		say("gfMsg", `Gönderildi: ${who} ${grantText(grant)}.`, "good");
-		$("gfTo").value = $("gfTitle").value = $("gfBody").value = ""; $("gfAll").checked = false;
+		$("gfTo").value = $("gfTitle").value = $("gfBody").value = $("gfVer").value = $("gfVerOp").value = ""; $("gfWho").value = "one";
 		buildGrantInputs($("gfGrant"), giftPreview); giftPreview();
+		say("gfMsg", `Gönderildi. ${who}: ${what}.`, "good");
 		loadGifts();
 	} catch (e) { say("gfMsg", mailErr(e), "err"); }
 };
@@ -1673,7 +1745,7 @@ async function loadGifts() {
 		const list = await rpc("admin_mail_list", { p_limit: 100 });
 		$("giftList").replaceChildren(...(list.length ? list.map((m) => {
 			const expired = m.expires_at && new Date(m.expires_at) < new Date();
-			const to = m.to_public_id ? `${m.to_nickname || "?"} ${m.to_public_id}` : "Bütün oyuncular";
+			const to = m.to_public_id ? `${m.to_nickname || "?"} ${m.to_public_id}` : audienceText(m.platform, m.ver_op, m.ver);
 			const state = m.to_public_id ? (m.claims ? "alındı" : expired ? "süresi doldu" : "bekliyor") : `${m.claims} kişi aldı`;
 			const it = el("div", "list-item"); it.style.setProperty("--c", m.claims ? "#5fe08a" : "var(--line2)");
 			const g = el("div", "grow"); const top = el("div", "top");
