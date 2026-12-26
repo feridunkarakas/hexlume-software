@@ -1053,7 +1053,7 @@ const SEASON_EVENTS = [["gift_break", "Hediye paketi kır"], ["object_break", "N
 	["pet_hatch", "Yumurta aç"], ["dungeon_clear", "Zindan kazan"]];
 const SEASON_REWARDS = [["", "— yok —"], ["diamonds", "Elmas"], ["stones", "Yükseltme Taşı"], ["ench_stones", "Efsun Taşı"], ["keys", "Boss Anahtarı"],
 	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"], ["premium_chest", "Premium Sandık"],
-	["yellow_chest", "Efsanevi Sandık"], ["coins", "Coin (dk kazanç)"], ["boosts", "Bonus (dk)"], ["skill_books", "Yetenek Kitabı"], ["pet_food", "Pet Maması"],
+	["yellow_chest", "Efsanevi Sandık"], ["coins", "Coin (dk kazanç)"], ["boosts", "Bonus (dk)"], ["skill_books", "Yetenek Kitabı"], ["pet_food", "Pet Maması"], ["horseshoes", "Nal (1.1.1+)"],
 	["costume:noel", "Kostüm: Noel Ruhu"], ["costume:ice_king", "Kostüm: Buz Kralı"], ["costume:ember", "Kostüm: Kor Savaşçısı"], ["costume:shadow", "Kostüm: Gölge Avcısı"], ["costume:sun", "Kostüm: Güneş Şövalyesi"], ["costume:forest", "Kostüm: Orman Bekçisi"], ["costume:carnival", "Kostüm: Karnaval Kahramanı"], ["costume:dragon", "Kostüm: Ejder Lordu"]];
 // 1.0.8: kostüm seçenek değeri "costume:<id>" (ödül {type: "costume", id}); adet her zaman 1
 function seKey(r) { return !r ? "" : r.type === "costume" ? "costume:" + r.id : r.type; }
@@ -1231,7 +1231,7 @@ function seEdit(e) {
 seLoad("xmas");
 
 // --- oyuncular ---
-const PRODUCTS = {"gems_small": ["Küçük Elmas Paketi", "₺29,99"], "gems_medium": ["Orta Elmas Paketi", "₺129,99"], "gems_large": ["Büyük Elmas Paketi", "₺249,99"], "no_ads": ["Reklamsız Paketi", "₺149,99"], "yellow_chest": ["Efsanevi Sandık", "₺249,99"], "starter_pack": ["Başlangıç Paketi", "₺39,99"], "growth_pack": ["Gelişim Paketi", "₺79,99"], "gold_card": ["Altın Kart", "₺149,99"], "premium_chest_1": ["Premium Sandık", "₺59,99"], "premium_chest_10": ["Premium Sandık x10", "₺499,99"], "boost_all_1h": ["Bonus 1 Saat", "₺14,99"], "boost_all_24h": ["Bonus 24 Saat", "₺39,99"], "boost_all_7d": ["Bonus 7 Gün", "₺119,99"]};  // data/shop.json + names.json (fiyat: Türkiye)
+const PRODUCTS = {"gems_small": ["Küçük Elmas Paketi", "₺29,99"], "gems_medium": ["Orta Elmas Paketi", "₺129,99"], "gems_large": ["Büyük Elmas Paketi", "₺249,99"], "no_ads": ["Reklamsız Paketi", "₺149,99"], "yellow_chest": ["Efsanevi Sandık", "₺249,99"], "starter_pack": ["Başlangıç Paketi", "₺39,99"], "growth_pack": ["Gelişim Paketi", "₺79,99"], "rush_normal": ["Hücum Normal", "₺99,99"], "rush_premium": ["Hücum Premium", "₺299,99"], "gold_card": ["Altın Kart", "₺149,99"], "premium_chest_1": ["Premium Sandık", "₺59,99"], "premium_chest_10": ["Premium Sandık x10", "₺499,99"], "boost_all_1h": ["Bonus 1 Saat", "₺14,99"], "boost_all_24h": ["Bonus 24 Saat", "₺39,99"], "boost_all_7d": ["Bonus 7 Gün", "₺119,99"]};  // data/shop.json + names.json (fiyat: Türkiye)
 function prodName(id) { return id ? (PRODUCTS[id] ? PRODUCTS[id][0] : id) : "Ürün kaydı yok"; }
 const PL_FILTERS = [["all", "Hepsi"], ["online", "Son 24 saatte giren"], ["fresh", "Son 7 günde gelen"], ["buyers", "Satın alan"], ["ios", "iPhone"], ["android", "Android"],
 	["lost", "7+ gündür girmeyen"], ["gc", "Game Center"], ["banned", "Yasaklı"]];
@@ -1345,7 +1345,7 @@ function big(v) {
 }
 const AD_NAMES = { boss: "Boss", speed: "Hız", offline: "Çevrimdışı", rebirth: "Doğuş", tower_floor: "Kule katı", free_chest: "Bedava sandık",
 	diamonds: "Elmas", egg: "Yumurta", boost: "Bonus", chest: "Sandık", boost_multi: "Çoklu Vuruş", boost_speed: "Hızlı Saldırı", boost_damage: "2x Güç", boost_coin: "2x Para",
-	boss_key: "Boss Anahtarı", tower_ticket: "Kule bileti", egg_speed: "Kuluçka hızlandırma", extra_time: "Ek süre", store: "20 elmas", level_reward: "Seviye ödülü", dungeon_entry: "Zindan hakkı",
+	boss_key: "Boss Anahtarı", tower_ticket: "Kule bileti", egg_speed: "Kuluçka hızlandırma", extra_time: "Ek süre", store: "20 elmas", level_reward: "Seviye ödülü", dungeon_entry: "Zindan hakkı", dungeon: "Zindan ödülü", dungeon_all: "Zindan toplu ödül",
 	world_entry: "Dünya Bossu hakkı", expedition: "Sefer ödülü", expedition_entry: "Sefer hakkı", expedition_revive: "Sefere devam", expedition_reroll: "Sefer güçlerini yenileme" };
 // 2026-12-22'ye kadarki bütün sürümler (iOS 48, Android 12 dahil) sunucuya sabit "1.0.0" yazıyor
 const verName = (v) => !v || v === "1.0.0" ? "Bilinmiyor" : v;
@@ -1613,32 +1613,44 @@ async function loadLog() {
 // 2026-12-04: doğrudan hediye de var (admin_mail_send / admin_mail_list / admin_mail_delete).
 // Ödül biçimi oyunla aynı (data/shop.json): tek parça {type, amount} ya da {type: "bundle", parts: [...]}.
 const GRANT_KINDS = [["diamonds", "Elmas"], ["stones", "Yükseltme Taşı"], ["ench_stones", "Efsun Taşı"], ["keys", "Boss Anahtarı"],
-	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"]];
+	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"],
+	// 2026-12-26 (0025_mail_coins_no_ads.sql): coin DAKİKA ile verilir (oyuncunun kendi kazancı); ikisini de yalnız 1.1.1 ve üstü alabilir.
+	["coins", "Coin (dakikalık kazanç)"], ["no_ads", "Reklamsız Paketi"]];
+const COIN_CHOICES = [[0, "Yok"], [30, "30 dakikalık"], [60, "1 saatlik"], [240, "4 saatlik"], [720, "12 saatlik"], [1440, "1 günlük"], [4320, "3 günlük"], [10080, "1 haftalık"]];
+const NO_ADS_CHOICES = [[0, "Yok"], [1, "Ver (kalıcı)"]];
+const GRANT_CHOICES = { coins: COIN_CHOICES, no_ads: NO_ADS_CHOICES };
 const GRANT_NAME = Object.fromEntries(GRANT_KINDS);
 function buildGrantInputs(box, onChange) {
 	box.replaceChildren(...GRANT_KINDS.map(([k, label]) => {
-		const d = el("div"); const l = el("label", null, label); const i = el("input");
+		const d = el("div"); const l = el("label", null, label); const i = el(GRANT_CHOICES[k] ? "select" : "input");
+		if (GRANT_CHOICES[k]) {
+			for (const [v, t] of GRANT_CHOICES[k]) { const o = el("option", null, t); o.value = v; i.append(o); }
+			i.dataset.kind = k; i.onchange = onChange; d.append(l, i); return d;
+		}
 		i.type = "number"; i.min = "0"; i.max = "100000"; i.value = "0"; i.dataset.kind = k; i.oninput = onChange;
 		d.append(l, i); return d;
 	}));
 }
 function readGrant(box) {
-	const parts = [...box.querySelectorAll("input")].map((i) => ({ type: i.dataset.kind, amount: Math.floor(Number(i.value) || 0) })).filter((p) => p.amount > 0);
+	const parts = [...box.querySelectorAll("input, select")].map((i) => ({ type: i.dataset.kind, amount: Math.floor(Number(i.value) || 0) })).filter((p) => p.amount > 0);
 	if (!parts.length) return null;
 	return parts.length === 1 ? parts[0] : { type: "bundle", parts };
 }
 // Sunucu (rh_grant_ok) ve oyun (MailService.grant_ok) tek hediyede en çok 6 tür kabul eder; 7 tür "Ödül geçersiz" döner.
 const MAX_GRANT_PARTS = 6;
+const coinSpan = (m) => m % 1440 === 0 ? `${m / 1440} günlük` : m % 60 === 0 ? `${m / 60} saatlik` : `${m} dakikalık`;
+const needs111 = (g) => !!g && (g.type === "bundle" ? g.parts : [g]).some((p) => GRANT_CHOICES[p.type]);
+const NEEDS_111 = " Coin ve Reklamsız yalnız 1.1.1 ve üstü sürümde görünür; eski sürümdeki oyuncu güncelleyince alır.";
 function grantTooBig(g) { return !!g && g.type === "bundle" && g.parts.length > MAX_GRANT_PARTS; }
 const TOO_BIG_MSG = `Tek hediyede en fazla ${MAX_GRANT_PARTS} tür ödül olabilir (oyunun sınırı). Bir türü sıfırla, onu ayrı bir hediye olarak gönder.`;
 function grantText(g) {
 	if (!g) return "ödülsüz";
 	const parts = g.type === "bundle" ? g.parts : [g];
-	return parts.map((p) => `${Number(p.amount).toLocaleString("tr-TR")} ${GRANT_NAME[p.type] || p.type}`).join(" + ");
+	return parts.map((p) => p.type === "no_ads" ? "Reklamsız Paketi" : p.type === "coins" ? `${coinSpan(p.amount)} coin kazancı` : `${Number(p.amount).toLocaleString("tr-TR")} ${GRANT_NAME[p.type] || p.type}`).join(" + ");
 }
 function promoPreview() {
 	const max = Number($("pcMax").value) || 0, days = Number($("pcDays").value) || 0;
-	$("pcPreview").textContent = `${$("pcCode").value.trim().toUpperCase() || "KOD"}: ${grantText(readGrant($("pcGrant")))} · ${max ? max + " kişi" : "sınırsız kişi"} · ${days ? days + " gün" : "süresiz"}`;
+	$("pcPreview").textContent = `${$("pcCode").value.trim().toUpperCase() || "KOD"}: ${grantText(readGrant($("pcGrant")))} · ${max ? max + " kişi" : "sınırsız kişi"} · ${days ? days + " gün" : "süresiz"}${needs111(readGrant($("pcGrant"))) ? "." + NEEDS_111 : ""}`;
 }
 // Karışmayan harfler (0/O, 1/I yok): HEW-XXXXX
 function randomCode() {
@@ -1653,9 +1665,10 @@ buildGrantInputs($("pcGrant"), promoPreview);
 $("pcCode").oninput = $("pcMax").oninput = $("pcDays").oninput = promoPreview;
 $("pcRandom").onclick = () => { $("pcCode").value = randomCode(); promoPreview(); };
 $("refreshMail").onclick = () => loadMail();
-const MAIL_ERR = { bad_grant: "Ödül geçersiz.", bad_audience: "Alıcı seçimi geçersiz.", bad_code: "Kod 3-24 karakter olmalı: A-Z, 0-9, _ ve -.", exists: "Bu kod zaten var." };
+const MAIL_ERR = { bad_grant: "Ödül geçersiz (coin / Reklamsız için sunucuda 0025 numaralı SQL çalıştırılmış olmalı).", bad_audience: "Alıcı seçimi geçersiz.", bad_code: "Kod 3-24 karakter olmalı: A-Z, 0-9, _ ve -.", exists: "Bu kod zaten var." };
 function mailErr(e) {
 	if (/admin_mail_audience|p_platform/.test(e.message)) return "Alıcı seçimi sunucuda yok: supabase/migrations/0023_mail_audience.sql çalıştırılmalı.";
+	if (/mail_grant_data_check|promo_codes_grant_data_check/.test(e.message)) return "Bu ödül türü sunucuda yok: supabase/migrations/0025_mail_coins_no_ads.sql çalıştırılmalı.";
 	return /mail|promo/.test(e.message) && /function|does not exist|404/.test(e.message) ? "Posta tabloları yok: supabase/migrations/0014_mailbox.sql çalıştırılmalı." : e.message;
 }
 $("pcCreate").onclick = async () => {
@@ -1707,7 +1720,7 @@ function giftPreview() {
 	document.querySelectorAll(".gf-many").forEach((x) => x.classList.toggle("hidden", a.one));
 	document.querySelectorAll(".gf-ver").forEach((x) => x.classList.toggle("hidden", !a.op));
 	const g = readGrant($("gfGrant"));
-	$("gfPreview").textContent = `${a.one ? to || "ID" : audienceText(a.platform, a.op, a.ver || "?")}: ${grantText(g)} · ${days} gün içinde alınabilir`;
+	$("gfPreview").textContent = `${a.one ? to || "ID" : audienceText(a.platform, a.op, a.ver || "?")}: ${grantText(g)} · ${days} gün içinde alınabilir.${needs111(g) ? NEEDS_111 : ""}`;
 	say("gfMsg", grantTooBig(g) ? TOO_BIG_MSG : "", grantTooBig(g) ? "err" : null);
 	giftCount();
 }
@@ -1726,7 +1739,7 @@ $("gfSend").onclick = async () => {
 	if (grantTooBig(grant)) return say("gfMsg", TOO_BIG_MSG, "err");
 	const who = a.one ? `${to} oyuncusu` : audienceText(a.platform, a.op, a.ver), what = grant ? grantText(grant) : "ödülsüz duyuru";
 	if (!await ask(grant ? "Hediye gönderilsin mi?" : "Duyuru gönderilsin mi?",
-		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." : "Posta Kutusu'nda görünür."}`,
+		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." + (needs111(grant) ? NEEDS_111 : "") : "Posta Kutusu'nda görünür."}`,
 		{ yes: "Gönder", danger: !a.one })) return;
 	say("gfMsg", "Gönderiliyor…");
 	try {
