@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kesit bağlantılar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kesit animasyon dizileri: bütün bölümler ve yaptığımız oyunlar.">
+<meta name="theme-color" content="#ffd25a">
+<meta property="og:title" content="Kesit">
+<meta property="og:description" content="Kısa animasyon diziler. Sen olsan ne yapardın?">
+<link rel="icon" href="profil.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sari:#ffd25a;--murekkep:#1c2036;--bordo:#7d2231;--kagit:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sari);color:var(--murekkep);font:600 16px/1.45 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:auto;padding-bottom:max(32px,env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+header{padding:max(36px,env(safe-area-inset-top)) 20px 0;text-align:center}
+header img{width:120px;height:120px;margin:0 auto;border-radius:50%;border:5px solid var(--murekkep)}
+h1{margin:10px 0 2px;font-size:40px;font-weight:900;line-height:1.05;letter-spacing:-1px}
+p{margin:0 0 22px}
+section{padding:0 18px}
+h2{margin:28px 0 12px;font-size:21px;font-weight:900}
+.tus{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 18px;margin-bottom:14px;background:var(--kagit);border:4px solid var(--murekkep);border-radius:20px;box-shadow:0 6px 0 var(--murekkep);transition:transform .1s,box-shadow .1s}
+.tus:active,.magaza a:active{transform:translateY(5px);box-shadow:0 1px 0 var(--murekkep)}
+.tus b{display:block;font-weight:900;font-size:18px;line-height:1.2}
+.tus small{font-size:14px}
+.tus svg{flex:none;width:36px;height:36px}
+.ana{background:var(--bordo);color:#fff}
+.oyun{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;align-items:center;padding:16px 0;border-top:4px solid var(--murekkep)}
+.oyun img{width:72px;height:72px;border-radius:17px;border:3px solid var(--murekkep)}
+.oyun b{font-weight:900;font-size:19px;display:block;line-height:1.2}
+.magaza{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
+.magaza a{display:flex;align-items:center;min-height:44px;padding:0 16px;background:var(--kagit);border:3px solid var(--murekkep);border-radius:14px;box-shadow:0 4px 0 var(--murekkep);font-weight:700;font-size:15px}
+a:focus-visible{outline:4px solid var(--bordo);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="profil.jpg" width="120" height="120" alt="Kesit logosu">
+<h1>Kesit</h1>
+<p>Kısa animasyon diziler.<br>Sen olsan ne yapardın?</p>
+</header>
+<section>
+<a class="tus ana" href="https://www.youtube.com/@kesitanlatir?sub_confirmation=1">
+<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="6" width="34" height="24" rx="7" fill="#fff"/><path d="M14.5 12v12l10-6z" fill="#7d2231"/></svg>
+<span><b>YouTube'da abone ol</b><small>Bütün diziler, bütün bölümler</small></span></a>
+<a class="tus" href="https://www.youtube.com/shorts/g8_yPDbL-ZE">
+<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 17 18 4l15 13v16H3z" fill="#ffd25a" stroke="#1c2036" stroke-width="3" stroke-linejoin="round"/><path d="M14 33V22h8v11" fill="#7d2231" stroke="#1c2036" stroke-width="3"/></svg>
+<span><b>TAPU, 1. bölüm</b><small>Beni evden kovuyor. Ev benim.</small></span></a>
+<a class="tus" href="https://www.youtube.com/shorts/HdUkEAYC02A">
+<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#1c2036" stroke-width="3" stroke-linecap="round"><path d="M12 23 27 3M24 23 9 3"/><circle cx="9" cy="28" r="5" fill="#ffd25a"/><circle cx="27" cy="28" r="5" fill="#ffd25a"/></svg>
+<span><b>TAPU, 2. bölüm</b><small>Düğün fotoğrafımdan beni kesti.</small></span></a>
+<a class="tus" href="https://www.tiktok.com/@kesitanlatir">
+<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M20 4v20a6 6 0 1 1-6-6M20 5c1 5 5 8 10 8" fill="none" stroke="#1c2036" stroke-width="5" stroke-linecap="round"/></svg>
+<span><b>TikTok'ta takip et</b><small>@kesitanlatir</small></span></a>
+</section>
+<section>
+<h2>Yaptığımız oyunlar</h2>
+<div class="oyun"><img src="numlet.jpg" width="72" height="72" alt=""><span><b>Numlet</b>Sayılarla mantık bulmacası</span>
+<div class="magaza"><a href="https://apps.apple.com/tr/app/id6760181329" aria-label="Numlet, App Store">App Store</a><a href="https://play.google.com/store/apps/details?id=com.numbermatchpuzzle.app" aria-label="Numlet, Google Play">Google Play</a></div></div>
+<div class="oyun"><img src="lumi.jpg" width="72" height="72" alt=""><span><b>Lumi</b>Fenerli mantık bulmacası</span>
+<div class="magaza"><a href="https://apps.apple.com/tr/app/id6833493516" aria-label="Lumi, App Store">App Store</a><a href="https://play.google.com/store/apps/details?id=com.feridun.lumi" aria-label="Lumi, Google Play">Google Play</a></div></div>
+<div class="oyun"><img src="hewrune.jpg" width="72" height="72" alt=""><span><b>Hewrune</b>Ganimet toplamalı rol yapma oyunu</span>
+<div class="magaza"><a href="https://apps.apple.com/tr/app/id6825208378" aria-label="Hewrune, App Store">App Store</a></div></div>
+</section>
+</main>
+</body>
+</html>
