@@ -1764,12 +1764,37 @@ function audienceText(platform, op, ver) {
 	return `Bütün ${PLATFORM_TR[platform] || "oyuncular"}${op ? ` (${ver} ${op === "lt" ? "sürümünden eski" : "ve üstü"})` : ""}`;
 }
 let gfCountKey = "", gfCountTimer = 0;
+// 2026-12-28 (Feridun: "hediyeler ulaşmıyor olabilir mi"): 1.1.0'daki oyuncuya giden coinli paket hiç görünmedi. Tek oyuncuda sürüme bakılır.
+const giftId = () => { const t = $("gfTo").value.trim().toUpperCase(); return /^[A-Z0-9]{6}$/.test(t) ? "RH-" + t : t; }; // "RH-" yazılmadıysa ekle
+async function giftPlayer(id) {
+	const r = await rpc("admin_players2", { p_query: id, p_sort: "seen", p_filter: "all", p_limit: 5, p_offset: 0 });
+	return r.items.find((p) => p.public_id === id) || null;
+}
+// Sunucudaki rh_grant_ver_ok ile aynı kural: sürümü bilinmeyen oyuncu da göremez.
+const tooOldFor = (p, g) => needs111(g) && (verCode(p.app_version || "") || 0) < verCode("1.1.1");
+const oldText = (p) => `${p.nickname || p.public_id} ${p.app_version ? p.app_version + " sürümünde" : "bilinmeyen bir sürümde"}. Bu pakette coin ya da Reklamsız olduğu için 1.1.1'e güncelleyene kadar hediyenin TAMAMINI göremez.`;
+let gfPlayer = null;
+function giftPlayerLine() {
+	const p = gfPlayer, old = !!p && tooOldFor(p, readGrant($("gfGrant")));
+	$("gfCount").style.color = old ? "#ff9d8a" : "";
+	$("gfCount").textContent = !p ? "" : old ? oldText(p) + " Hemen alsın istiyorsan coini / Reklamsız'ı ayrı gönder." : `${p.nickname || "?"} · ${p.app_version || "sürüm bilinmiyor"} ${p.platform || ""}`;
+}
 // Seçime uyan oyuncu sayısı; yalnız seçim değişince sorulur.
 function giftCount() {
-	const a = giftAudience(), key = a.one || (a.op && !verOk(a.ver)) ? "" : JSON.stringify(a);
-	if (key && key === gfCountKey) return;
-	gfCountKey = key; clearTimeout(gfCountTimer); $("gfCount").textContent = "";
+	const a = giftAudience(), id = giftId();
+	const key = a.one ? (/^RH-[A-Z0-9]{6}$/.test(id) ? id : "") : a.op && !verOk(a.ver) ? "" : JSON.stringify(a);
+	if (key && key === gfCountKey) { if (a.one) giftPlayerLine(); return; }
+	gfCountKey = key; gfPlayer = null; clearTimeout(gfCountTimer); $("gfCount").textContent = ""; $("gfCount").style.color = "";
 	if (!key) return;
+	if (a.one) {
+		gfCountTimer = setTimeout(async () => {
+			let p = null, txt = "";
+			try { p = await giftPlayer(id); if (!p) txt = `${id} ID'li oyuncu bulunamadı.`; } catch (e) { txt = "Oyuncunun sürümü okunamadı: " + e.message; }
+			if (gfCountKey !== key) return;
+			gfPlayer = p; giftPlayerLine(); if (!p) $("gfCount").textContent = txt;
+		}, 350);
+		return;
+	}
 	gfCountTimer = setTimeout(async () => {
 		let txt;
 		try {
@@ -1794,8 +1819,7 @@ $("gfTo").oninput = $("gfDays").oninput = $("gfVer").oninput = $("gfWho").onchan
 function giftTo(id) { openTab("mail"); $("gfWho").value = "one"; $("gfTo").value = id || ""; giftPreview(); $("gfTitle").focus(); }
 $("gfSend").onclick = async () => {
 	const a = giftAudience(), grant = readGrant($("gfGrant")), body = $("gfBody").value;
-	let to = $("gfTo").value.trim().toUpperCase();
-	if (/^[A-Z0-9]{6}$/.test(to)) to = "RH-" + to; // "RH-" yazılmadıysa ekle
+	const to = giftId();
 	const title = $("gfTitle").value.trim() || (grant ? "Hediye" : "Duyuru"), days = Math.min(Math.max(Number($("gfDays").value) || 30, 1), 365);
 	if (a.one && !to) return say("gfMsg", "Oyuncu ID'sini yaz.", "err");
 	if (a.op && !verOk(a.ver)) return say("gfMsg", "Sürümü 1.1.0 biçiminde yaz.", "err");
@@ -1803,7 +1827,17 @@ $("gfSend").onclick = async () => {
 	if (!grant && !body.trim()) return say("gfMsg", "Ödül gir ya da duyuru için mesaj metni yaz.", "err");
 	if (grantTooBig(grant)) return say("gfMsg", TOO_BIG_MSG, "err");
 	const who = a.one ? `${to} oyuncusu` : audienceText(a.platform, a.op, a.ver), what = grant ? grantText(grant) : "ödülsüz duyuru";
-	if (!await ask(grant ? "Hediye gönderilsin mi?" : "Duyuru gönderilsin mi?",
+	let warned = false;
+	if (a.one && needs111(grant)) {
+		let p;
+		try { p = await giftPlayer(to); } catch (e) { return say("gfMsg", "Oyuncunun sürümü okunamadı, gönderilmedi: " + e.message, "err"); }
+		if (!p) return say("gfMsg", `${to} ID'li oyuncu bulunamadı.`, "err");
+		if (tooOldFor(p, grant)) {
+			if (!await ask("Oyuncu bu hediyeyi şimdi göremez", `${oldText(p)} Hemen alması için coini / Reklamsız'ı çıkarıp ayrı gönder. Paket: ${grantText(grant)}.`, { yes: "Yine de gönder", danger: true })) return;
+			warned = true;
+		}
+	}
+	if (!warned && !await ask(grant ? "Hediye gönderilsin mi?" : "Duyuru gönderilsin mi?",
 		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." + (needs111(grant) ? NEEDS_111 : "") : "Posta Kutusu'nda görünür."}`,
 		{ yes: "Gönder", danger: !a.one })) return;
 	say("gfMsg", "Gönderiliyor…");
