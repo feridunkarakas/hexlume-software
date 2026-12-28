@@ -487,6 +487,17 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 					<button id="verSave" class="fit">Kaydet</button>
 				</div>
 				<div class="msg" id="verMsg"></div>
+				<!-- 2026-12-28: zorunlu güncelleme (0034_min_version.sql); sunucuda ayar yoksa gizli -->
+				<div class="hidden" id="minBox" style="margin-top:18px">
+					<h2>Zorunlu en düşük sürüm</h2>
+					<p class="sub">Bundan eski sürümle oynayanlar oyunu güncellemeden oynayamaz. Yalnız ciddi bir hile ya da hata için aç. Boş = kapalı. 1.1.0 ve öncesinde bu ekran olmadığı için onlara etki etmez.</p>
+					<div class="row">
+						<div><label for="minIos">iPhone</label><input id="minIos" maxlength="11" placeholder="kapalı"></div>
+						<div><label for="minAnd">Android</label><input id="minAnd" maxlength="11" placeholder="kapalı"></div>
+						<button id="minSave" class="fit">Kaydet</button>
+					</div>
+					<div class="msg" id="minMsg"></div>
+				</div>
 			</div>
 			<div class="card">
 				<h2>Yasaklı kelimeler</h2>
@@ -1555,6 +1566,21 @@ $("verSave").onclick = async () => {
 		say("verMsg", ""); toast("Kaydedildi.", "good"); loadSettings();
 	} catch (e) { say("verMsg", e.message, "err"); }
 };
+$("minSave").onclick = async () => {
+	const now = [["min_ios", "iPhone", "minIos", "latest_ios"], ["min_android", "Android", "minAnd", "latest_android"]]
+		.map(([k, n, id, top]) => ({ k, n, v: verCode($(id).value.trim()), old: Number(settings[k]) || 0, top: Number(settings[top]) || 0 }));
+	if (now.some((x) => x.v === null)) return say("minMsg", "Sürümü 1.1.2 biçiminde yaz ya da boş bırak.", "err");
+	const high = now.find((x) => x.v > x.top);
+	if (high) return say("minMsg", `${high.n} için önce yukarıya mağazadaki sürümü yaz. Zorunlu sürüm ondan yüksek olamaz.`, "err");
+	const diff = now.filter((x) => x.v !== x.old);
+	if (!diff.length) return say("minMsg", "Değişiklik yok.");
+	const text = diff.map((x) => x.v ? `${x.n}: ${verText(x.v)} sürümünden eski olanlar güncellemeden oynayamaz.` : `${x.n}: zorunluluk kalkar.`).join(" ");
+	if (!await ask("Zorunlu sürüm kaydedilsin mi?", text, { yes: "Kaydet", danger: diff.some((x) => x.v) })) return;
+	try {
+		for (const x of diff) { const r = await rpc("admin_setting_set", { p_key: x.k, p_value: x.v }); if (!r.ok) return say("minMsg", errText(r), "err"); }
+		say("minMsg", ""); toast("Kaydedildi.", "good"); loadSettings();
+	} catch (e) { say("minMsg", e.message, "err"); }
+};
 async function loadSettings() {
 	try {
 		settings = await rpc("admin_settings");
@@ -1562,6 +1588,8 @@ async function loadSettings() {
 		$("calBtn").classList.toggle("on", cal);
 		$("calText").textContent = cal ? "Açık" : "Kapalı (yalnız paneldeki etkinlikler)";
 		$("verCard").classList.toggle("hidden", !("latest_ios" in settings));
+		$("minBox").classList.toggle("hidden", !("min_ios" in settings));
+		$("minIos").value = verText(settings.min_ios); $("minAnd").value = verText(settings.min_android);
 		$("verIos").value = verText(settings.latest_ios); $("verAnd").value = verText(settings.latest_android);
 		$("nickD").value = Math.round(Number(settings.nickname_change_sec ?? 86400) / 86400);
 		const words = await rpc("admin_words");
