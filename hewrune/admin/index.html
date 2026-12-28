@@ -1243,7 +1243,7 @@ seLoad("xmas");
 const PRODUCTS = {"gems_small": ["Küçük Elmas Paketi", "₺29,99"], "gems_medium": ["Orta Elmas Paketi", "₺129,99"], "gems_large": ["Büyük Elmas Paketi", "₺249,99"], "no_ads": ["Reklamsız Paketi", "₺149,99"], "yellow_chest": ["Efsanevi Sandık", "₺249,99"], "starter_pack": ["Başlangıç Paketi", "₺39,99"], "growth_pack": ["Gelişim Paketi", "₺79,99"], "rush_normal": ["Hücum Normal", "₺99,99"], "rush_premium": ["Hücum Premium", "₺299,99"], "gold_card": ["Altın Kart", "₺149,99"], "premium_chest_1": ["Premium Sandık", "₺59,99"], "premium_chest_10": ["Premium Sandık x10", "₺499,99"], "boost_all_1h": ["Bonus 1 Saat", "₺14,99"], "boost_all_24h": ["Bonus 24 Saat", "₺39,99"], "boost_all_7d": ["Bonus 7 Gün", "₺119,99"]};  // data/shop.json + names.json (fiyat: Türkiye)
 function prodName(id) { return id ? (PRODUCTS[id] ? PRODUCTS[id][0] : id) : "Ürün kaydı yok"; }
 const PL_FILTERS = [["all", "Hepsi"], ["online", "Son 24 saatte giren"], ["fresh", "Son 7 günde gelen"], ["buyers", "Satın alan"], ["ios", "iPhone"], ["android", "Android"],
-	["lost", "7+ gündür girmeyen"], ["gc", "Game Center"], ["banned", "Yasaklı"]];
+	["lost", "7+ gündür girmeyen"], ["gc", "Game Center"], ["banned", "Yasaklı"], ["suspect", "Şüpheli"]];
 let plFilter = "all", plCount = 0, plSeq = 0;
 function drawFilters() {
 	$("plFilters").replaceChildren(...PL_FILTERS.map(([k, t]) => { const b = el("button", k === plFilter ? "on" : "", t); b.onclick = () => { plFilter = k; drawFilters(); searchPlayers(); }; return b; }));
@@ -1258,7 +1258,9 @@ async function searchPlayers(more = false) {
 	if (!more) plCount = 0;
 	say("plMsg", "Yükleniyor…");
 	try {
-		const r = await rpc("admin_players2", { p_query: $("q").value.trim(), p_sort: $("plSort").value, p_filter: plFilter, p_limit: 50, p_offset: plCount });
+		if (!more) await loadSuspects();
+		const r = plFilter === "suspect" ? await suspectPlayers($("q").value.trim())
+			: await rpc("admin_players2", { p_query: $("q").value.trim(), p_sort: $("plSort").value, p_filter: plFilter, p_limit: 50, p_offset: plCount });
 		if (seq !== plSeq) return;
 		const items = r.items.map(playerItem);
 		plCount += items.length;
@@ -1268,7 +1270,27 @@ async function searchPlayers(more = false) {
 	} catch (e) { if (seq === plSeq) say("plMsg", /admin_players2/.test(e.message) ? "Yeni liste için supabase/migrations/0022_admin_insights.sql çalıştırılmalı." : e.message, "err"); }
 }
 
+// --- şüpheli hesaplar (sunucu: 0033_suspects.sql); kimse kendiliğinden yasaklanmaz ---
+let suspects = new Map();
+async function loadSuspects() {
+	try { suspects = new Map((await rpc("admin_suspects")).map((s) => [s.user_id, s])); }
+	catch (e) { suspects = new Map(); if (plFilter === "suspect") throw new Error(/admin_suspects/.test(e.message) ? "Şüpheli listesi için supabase/migrations/0033_suspects.sql çalıştırılmalı." : e.message); }
+}
+async function suspectPlayers(q) {
+	const rows = await Promise.all([...suspects.values()].map((s) => rpc("admin_players2", { p_query: s.public_id, p_sort: "seen", p_filter: "all", p_limit: 1, p_offset: 0 })));
+	const k = q.toLocaleLowerCase("tr"), items = rows.flatMap((r) => r.items).filter((p) => !k || `${p.nickname} ${p.public_id}`.toLocaleLowerCase("tr").includes(k));
+	return { total: items.length, items };
+}
+function suspectText(s) {
+	return s.reasons.map((r) => ({
+		fake_purchase: "Sahte satın alma",
+		diamond_jump: `Elması bir anda ${num(r.from)} iken ${num(r.to)} oldu`,
+		diamond_high: `Olağan dışı çok elması var: ${num(r.to)}`,
+		tamper: "Oyun açıkken elması ya da altını dışarıdan değiştirmeyi denedi" }[r.kind] || r.kind) + ` (${fmt(r.at)})`).join(" · ");
+}
+
 function playerItem(p) {
+	const sus = suspects.get(p.user_id);
 	const it = el("div", "list-item");
 	it.style.setProperty("--c", p.banned ? "var(--bad)" : p.hidden ? "var(--gold)" : "var(--line2)");
 	const av = el("div", "avatar", (p.nickname || "?").slice(0, 1).toUpperCase());
@@ -1277,6 +1299,7 @@ function playerItem(p) {
 	const name = el("b", null, p.nickname);
 	if (p.banned) name.append(el("span", "badge banned", "Yasaklı"));
 	if (p.hidden) name.append(el("span", "badge hidden-b", "Gizli"));
+	if (sus) name.append(el("span", "badge banned", "Şüpheli"));
 	if (Date.now() - new Date(p.last_seen_at) < 9e5) name.append(el("span", "badge on-now", "Çevrimiçi"));
 	if (Date.now() - new Date(p.created_at) < 864e5) name.append(el("span", "badge scheduled", "Yeni"));
 	if (p.buys) name.append(el("span", "badge buyer", `${p.buys} satın alma`));
@@ -1294,6 +1317,7 @@ function playerItem(p) {
 	facts(["Son giriş", ago(p.last_seen_at)], ["Kayıt", fmt(p.created_at)], ["Oynama", p.play_seconds > 0 ? dur(p.play_seconds) : "-"], ["Oturum", num(p.sessions)], ["Reklam", num(p.ads)]);
 	g.append(el("div", "meta", [scoreText || "Skor yok", p.platform === "iOS" ? "iPhone" : p.platform, p.app_version === "1.0.0" ? "" : p.app_version].filter(Boolean).join(" · ")));
 	if (p.reason) g.append(el("div", "meta", "Sebep: " + p.reason));
+	if (sus) g.append(el("div", "meta", suspectText(sus)));
 	const a = el("div", "actions");
 	// 2026-11-20: satırda yalnız ana işlemler; diğerleri "⋯" menüsünde (panel karışık görünüyordu)
 	const more = el("details", "more");
@@ -1308,6 +1332,10 @@ function playerItem(p) {
 		try { const r = await promise; if (r && r.ok === false) return toast(errText(r), "err"); toast(okText, "good"); searchPlayers(); }
 		catch (e) { toast(e.message, "err"); }
 	};
+	if (sus) item("Temiz say", null, async () => {
+		if (!await ask(`${p.nickname} temiz sayılsın mı?`, "Bugüne kadarki şüpheler listeden kalkar. Yeni bir şey olursa yeniden görünür.", { yes: "Temiz say" })) return;
+		done(rpc("admin_suspect_clear", { p_user: p.user_id }), "Temiz sayıldı.");
+	});
 	if (p.banned) item("Yasağı kaldır", null, () => done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: false, p_hidden: p.hidden, p_reason: null }), "Yasak kaldırıldı."));
 	else item("Yasakla", "danger", async () => {
 		const why = await ask(`${p.nickname} yasaklansın mı?`, "Skorları silinir ve sıralamaya giremez.", { yes: "Yasakla", danger: true, input: "" });
@@ -1601,7 +1629,7 @@ async function loadLog() {
 		if (!list.length) return box.replaceChildren(el("div", "empty", "Henüz işlem yok."));
 		const names = { set_flags: ["Oyuncu bayrağı", "#f9c22b"], delete_scores: ["Skor silme", "#f05d5d"], reset_nickname: ["Ad sıfırlama", "#5ab4ff"],
 			event_save: ["Etkinlik kaydı", "#3fcf7f"], event_end: ["Etkinlik bitirme", "#ff7a5c"], setting_set: ["Ayar", "#8b5cf6"],
-			word_add: ["Kelime ekleme", "#a39bc2"], word_remove: ["Kelime silme", "#a39bc2"], reset_game: ["Oyunu sıfırlama", "#f05d5d"], chat_send: ["Sohbet mesajı", "#5ab4ff"] };
+			word_add: ["Kelime ekleme", "#a39bc2"], word_remove: ["Kelime silme", "#a39bc2"], reset_game: ["Oyunu sıfırlama", "#f05d5d"], chat_send: ["Sohbet mesajı", "#5ab4ff"], suspect_clear: ["Temiz sayıldı", "#3fcf7f"] };
 		box.replaceChildren(...list.map((a, i) => {
 			const [n, c] = names[a.action] || [a.action, "#463a70"];
 			const it = el("div", "list-item"); it.style.setProperty("--c", c);
@@ -1927,7 +1955,7 @@ async function loadChat() {
 $("refreshLogs").onclick = () => loadLogs();
 $("logKind").onchange = $("logDays").onchange = () => loadLogs();
 const KIND_COL = { error: "#f9c22b", crash: "#f05d5d", event: "#5ab4ff" };
-const EVENT_NAMES = { session: "Oturum açıldı", session_end: "Oturum kapandı", chapter: "Bölüme ulaştı", ad: "Reklam izlendi", purchase: "Satın alma", rebirth: "Yeniden doğuş", stage: "Aşama geçti", stats: "Oyuncu özeti", boss: "Boss savaşı", tower: "Kule koşusu" };
+const EVENT_NAMES = { session: "Oturum açıldı", session_end: "Oturum kapandı", chapter: "Bölüme ulaştı", ad: "Reklam izlendi", purchase: "Satın alma", rebirth: "Yeniden doğuş", stage: "Aşama geçti", stats: "Oyuncu özeti", boss: "Boss savaşı", tower: "Kule koşusu", tamper: "Elmasa ya da altına dışarıdan müdahale", iap_rejected: "Sahte satın alma reddedildi", iap_unverified: "Satın alma doğrulanamadan verildi" };
 async function loadLogs() {
 	const kind = $("logKind").value, days = Number($("logDays").value);
 	say("logsMsg", "Yükleniyor…");
