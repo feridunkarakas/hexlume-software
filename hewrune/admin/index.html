@@ -564,6 +564,15 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 		<!-- SOHBET (2026-12-14, supabase/migrations/0019_chat.sql; oyunda üst sağ Sohbet düğmesi) -->
 		<section data-page="chat" class="hidden">
 			<div class="page-head"><div><h1>Sohbet</h1><p>Oyundaki global sohbet. Şikâyet edilen mesajlar üstte; 3 şikâyette mesaj kendiliğinden gizlenir.</p></div><button id="refreshChat" class="ghost">Yenile</button></div>
+			<!-- 2026-12-28: panelden mesaj (admin_chat_send, 0028_admin_chat.sql) -->
+			<div class="card">
+				<label for="chatBody">Hewrune olarak yaz</label><textarea id="chatBody" maxlength="160" placeholder="Mesajın"></textarea>
+				<div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
+					<span class="muted small" id="chatCount">0 / 160</span>
+					<button class="primary fit" id="chatSend">Gönder</button>
+				</div>
+				<div class="msg" id="chatMsg"></div>
+			</div>
 			<div class="card">
 				<div class="seg" id="chatFilter"><button data-f="" class="on">Hepsi</button><button data-f="reported">Şikâyetli</button><button data-f="hidden">Gizli</button></div>
 				<div id="chatList" style="margin-top:14px"></div>
@@ -1592,7 +1601,7 @@ async function loadLog() {
 		if (!list.length) return box.replaceChildren(el("div", "empty", "Henüz işlem yok."));
 		const names = { set_flags: ["Oyuncu bayrağı", "#f9c22b"], delete_scores: ["Skor silme", "#f05d5d"], reset_nickname: ["Ad sıfırlama", "#5ab4ff"],
 			event_save: ["Etkinlik kaydı", "#3fcf7f"], event_end: ["Etkinlik bitirme", "#ff7a5c"], setting_set: ["Ayar", "#8b5cf6"],
-			word_add: ["Kelime ekleme", "#a39bc2"], word_remove: ["Kelime silme", "#a39bc2"], reset_game: ["Oyunu sıfırlama", "#f05d5d"] };
+			word_add: ["Kelime ekleme", "#a39bc2"], word_remove: ["Kelime silme", "#a39bc2"], reset_game: ["Oyunu sıfırlama", "#f05d5d"], chat_send: ["Sohbet mesajı", "#5ab4ff"] };
 		box.replaceChildren(...list.map((a, i) => {
 			const [n, c] = names[a.action] || [a.action, "#463a70"];
 			const it = el("div", "list-item"); it.style.setProperty("--c", c);
@@ -1860,6 +1869,23 @@ document.querySelectorAll("#chatFilter button").forEach((b) => b.onclick = () =>
 	chatFilter = b.dataset.f; document.querySelectorAll("#chatFilter button").forEach((x) => x.classList.toggle("on", x === b)); loadChat();
 });
 $("refreshChat").onclick = () => loadChat();
+const CHAT_ERR = { empty: "Bir şey yaz.", too_long: "Mesaj en çok 160 karakter olabilir.", dup: "Bu mesaj az önce gönderildi." };
+const chatCount = () => { $("chatCount").textContent = `${$("chatBody").value.length} / 160`; };
+$("chatBody").oninput = () => { chatCount(); say("chatMsg", ""); };
+$("chatSend").onclick = async () => {
+	const body = $("chatBody").value.trim();
+	if (!body) return say("chatMsg", CHAT_ERR.empty, "err");
+	$("chatSend").disabled = true;
+	try {
+		const r = await rpc("admin_chat_send", { p_body: body });
+		if (!r.ok) return say("chatMsg", CHAT_ERR[r.error] || r.error, "err");
+		$("chatBody").value = ""; chatCount();
+		say("chatMsg", "Gönderildi.", "good");
+		loadChat();
+	} catch (e) {
+		say("chatMsg", /admin_chat_send/.test(e.message) ? "Sunucuda mesaj gönderme yok: supabase/migrations/0028_admin_chat.sql çalıştırılmalı." : e.message, "err");
+	} finally { $("chatSend").disabled = false; }
+};
 async function loadChat() {
 	const box = $("chatList");
 	box.replaceChildren(el("span", "muted", "Yükleniyor…"));
@@ -1876,7 +1902,7 @@ async function loadChat() {
 			if (i === 0) it.style.marginTop = "0";
 			const g = el("div", "grow"); const top = el("div", "top");
 			const tags = [fmt(m.at), m.lang || "", m.reports ? `${m.reports} şikâyet` : "", m.hidden ? "gizli" : "", m.banned ? "YASAKLI" : ""].filter(Boolean).join(" · ");
-			top.append(el("b", null, m.nickname || "?"), el("span", "meta", `${m.public_id || ""} · ${tags}`));
+			top.append(el("b", null, m.nickname || "?"), el("span", "meta", m.official ? `panelden · ${tags}` : `${m.public_id || ""} · ${tags}`));
 			const msg = el("div", null, m.kind === "text" ? m.body : `(${CHAT_EVENT[m.kind] || m.kind}: ${m.body})`);
 			msg.style.cssText = "white-space:pre-wrap;margin:6px 0;line-height:1.45" + (m.hidden ? ";opacity:.55" : "");
 			g.append(top, msg);
@@ -1886,7 +1912,7 @@ async function loadChat() {
 				try { await rpc("admin_chat_hide", { p_id: m.id, p_hidden: !m.hidden }); loadChat(); } catch (e) { toast(e.message, "err"); }
 			});
 			if (m.public_id) add("Kimliği kopyala", "ghost", () => copyCode(m.public_id));
-			if (!m.banned) add("Yasakla", "danger", async () => {
+			if (!m.banned && !m.official) add("Yasakla", "danger", async () => {
 				if (!(await ask(`${m.nickname || "Oyuncu"} yasaklansın mı?`, "Sohbete yazamaz, mesajları görünmez, sıralamadan çıkar (skorları silinir). Oyuncular sekmesinden kaldırılabilir.", { yes: "Yasakla", danger: true }))) return;
 				try { await rpc("admin_set_flags", { p_user: m.user_id, p_banned: true, p_hidden: !!m.player_hidden, p_reason: "Sohbet kuralları" }); toast("Yasaklandı", "good"); loadChat(); } catch (e) { toast(e.message, "err"); }
 			});
