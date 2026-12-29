@@ -567,6 +567,7 @@ button.q-row:hover, button.t-step:hover { background: var(--panel3); }
 .see { background: color-mix(in srgb, var(--c) 9%, var(--panel2)); border-radius: 12px; padding: 12px 14px; margin-top: 18px; } .see small { color: var(--muted); display: block; margin-bottom: 6px; } .see .rws { justify-content: flex-start; margin-top: 8px; }
 @media (max-width: 900px) { .flow { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .q-grid { columns: auto; } .q-row { grid-template-columns: 34px minmax(0, 1fr); } .q-row .rws { grid-column: 2; justify-content: flex-start; } .track { grid-template-columns: 1fr 1fr; } #seBox .two-f { grid-template-columns: minmax(0, 1fr); } .page-ico { width: 34px; height: 34px; } .s-head .actions { width: 100%; } }
+.s-tip { margin: 0 0 14px; padding: 11px 16px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 12%, var(--panel)); font-size: 13.5px; }
 </style>
 </head>
 <body>
@@ -699,7 +700,7 @@ button.q-row:hover, button.t-step:hover { background: var(--panel3); }
 				</div>
 				<div class="card side"><h2>Oyuncu bunu görecek</h2>
 					<div class="preview" id="evPreview"></div>
-					<p class="note" style="margin-bottom:14px">Sürerken hafta sonu takvimindeki etkinliğin yerine geçer.</p>
+					<p class="note" style="margin-bottom:14px">Sürerken hafta sonu takvimindeki etkinliğin yerine geçer. Farklı türler aynı anda sürebilir (1.1.1 ve öncesi yalnız ilkini uygular).</p>
 					<button class="primary" id="evSave">Etkinliği başlat</button>
 					<div class="msg" id="evMsg"></div></div>
 			</div>
@@ -1247,24 +1248,29 @@ async function loadLiveNow(box, given) {
 	try {
 		const list = given || await rpc("admin_events"), full = box === $("evNow");
 		const on = list.filter((e) => e.status === "active"), late = (a, b) => new Date(b.starts_at) - new Date(a.starts_at);
-		const season = on.filter((e) => e.kind === "season").sort(late)[0], mult = on.find((e) => e.kind !== "season");
-		const wk = !mult && weekendNow() && Number((await rpc("admin_settings")).calendar_events ?? 1) !== 0 ? weekendNow() : null;
-		const again = () => box === $("liveNow") ? loadStats() : loadEvents(), out = [];
-		const auto = weeklyNow(), d = season ? season.params || SEASON_TEMPLATES.empty : SEASON_TEMPLATES[auto.key], ends = season ? season.ends_at : auto.ends;
+		const seasons = on.filter((e) => e.kind === "season").sort(late), mults = on.filter((e) => e.kind !== "season");
+		const wk = !mults.length && weekendNow() && Number((await rpc("admin_settings")).calendar_events ?? 1) !== 0 ? weekendNow() : null;
+		const again = () => box === $("liveNow") ? loadStats() : loadEvents(), out = [], auto = weeklyNow();
 		const put = (icon, title, badge, text, btns) => {
 			const wrap = el("div", "live-box"), info = el("div", "info"), a = el("div", "actions"), h = el("h2", null, title);
 			if (badge) h.append(el("span", "badge active", badge)); info.append(h, el("div", "muted", text));
 			btns.forEach(([t, cls, fn]) => { const b = el("button", cls, t); b.onclick = fn; a.append(b); }); wrap.append(icon, info, a); return wrap;
 		};
-		if (full) out.push(seasonCard(d, season ? "Sürüyor" : "Kendiliğinden sürüyor", season ? season.starts_at : auto.starts, ends, season ? [["Değiştir", null, () => seEdit(season)], ["Şimdi bitir", "soft-danger", () => endEvent(season, again)]] : [["Yerine başka etkinlik başlat", null, () => openTab("events", "season")]]));
-		else { const ic = evIcon("season", 48); ic.style.setProperty("--c", thOf(d).color); ic.replaceChildren(art("ic_" + thKey(d))); out.push(put(ic, d.title || "Görevli etkinlik", season ? "Sürüyor" : "Kendiliğinden", `${(d.quests || []).length} görev, ${(d.track || []).length} hediye. Bitmesine ${left(ends)}.`, [["Görevleri gör", null, () => openTab("events", "now")]])); }
-		let m;
-		if (mult) m = put(evIcon(mult.kind, 48), evTitle(mult.kind, multOf(mult), mult), "Sürüyor", KINDS[mult.kind].desc(multOf(mult)) + ` Bitmesine ${left(mult.ends_at)}.`, [["Şimdi bitir", "soft-danger", () => endEvent(mult, again)]]);
+		// Panel etkinlikleri + haftalık etkinlik birlikte sürer (1.1.1 ve öncesi yalnız en son başlayanı gösterir)
+		const list2 = seasons.map((e) => ({ e, d: e.params || SEASON_TEMPLATES.empty, starts: e.starts_at, ends: e.ends_at }));
+		if (!seasons.some((e) => thKey(e.params || {}) === auto.key)) list2.push({ d: SEASON_TEMPLATES[auto.key], starts: auto.starts, ends: auto.ends });
+		if (full && seasons.length) out.push(el("p", "s-tip", `Aynı anda ${list2.length} görevli etkinlik var. ${OLD_VER} ve öncesindeki oyuncular yalnız en son başlayanı görür: ${(list2[0].d.title || "Görevli etkinlik")}.`));
+		list2.forEach(({ e, d, starts, ends }) => {
+			if (full) return out.push(seasonCard(d, e ? "Sürüyor" : "Kendiliğinden sürüyor", starts, ends, e ? [["Değiştir", null, () => seEdit(e)], ["Şimdi bitir", "soft-danger", () => endEvent(e, again)]] : [["Yeni etkinlik ekle", null, () => openTab("events", "season")]]));
+			const ic = evIcon("season", 48); ic.style.setProperty("--c", thOf(d).color); ic.replaceChildren(art("ic_" + thKey(d)));
+			out.push(put(ic, d.title || "Görevli etkinlik", e ? "Sürüyor" : "Kendiliğinden", `${(d.quests || []).length} görev, ${(d.track || []).length} hediye. Bitmesine ${left(ends)}.`, [["Görevleri gör", null, () => openTab("events", "now")]]));
+		});
+		const ms = mults.map((x) => put(evIcon(x.kind, 48), evTitle(x.kind, multOf(x), x), "Sürüyor", KINDS[x.kind].desc(multOf(x)) + ` Bitmesine ${left(x.ends_at)}.`, [["Şimdi bitir", "soft-danger", () => endEvent(x, again)]]));
 		// Tur 86: hafta sonu takvimi etkinliği (oyun aynı formülü kullanır: scripts/systems/weekend_event.gd)
-		else if (wk) m = put(evIcon(wk.kind, 48), evTitle(wk.kind, KINDS[wk.kind].def), "Kendiliğinden", KINDS[wk.kind].desc(KINDS[wk.kind].def) + ` Bitmesine ${left(wk.ends.toISOString())}.`, [["Başkasını başlat", null, () => openTab("events", "quick")]]);
-		else m = put(evIcon("coin_rain", 48), "Ödül katlama yok", null, "Coin, boss ödülü gibi şeyler şu an normal miktarda.", [["Ödül katla", null, () => openTab("events", "quick")]]);
-		if (full) { const c = el("div", "card"); c.append(m); out.push(c); box.replaceChildren(...out); }
-		else { const w = el("div", "live-list"); w.append(...out, m); box.replaceChildren(w); }
+		if (!ms.length && wk) ms.push(put(evIcon(wk.kind, 48), evTitle(wk.kind, KINDS[wk.kind].def), "Kendiliğinden", KINDS[wk.kind].desc(KINDS[wk.kind].def) + ` Bitmesine ${left(wk.ends.toISOString())}.`, [["Başkasını başlat", null, () => openTab("events", "quick")]]));
+		if (!ms.length) ms.push(put(evIcon("coin_rain", 48), "Ödül katlama yok", null, "Coin, boss ödülü gibi şeyler şu an normal miktarda.", [["Ödül katla", null, () => openTab("events", "quick")]]));
+		if (full) { const c = el("div", "card live-list"); c.append(...ms); out.push(c); box.replaceChildren(...out); }
+		else { const w = el("div", "live-list"); w.append(...out, ...ms); box.replaceChildren(w); }
 	} catch (e) { box.replaceChildren(el("span", "msg err", e.message)); }
 }
 
@@ -1486,7 +1492,9 @@ function seasonCard(d, badge, starts, ends, btns) {
 	const v = seasonView(d); v.style.marginTop = "18px";
 	c.append(h, tm, v); return c;
 }
-// Panelde görevli etkinlik yoksa oyunun her hafta kendiliğinden açtığı etkinlik (scripts/systems/weekly_events.gd + data/weekly.json, 1.0.8+)
+// Bu sürüm ve öncesi aynı anda tek görevli etkinlik tutar: yenisi başlayınca eskisinin ilerlemesi oyuncuda silinir (2026-12-29'da düzeltildi)
+const OLD_VER = "1.1.1";
+// Oyunun her hafta kendiliğinden açtığı etkinlik (scripts/systems/weekly_events.gd + data/weekly.json, 1.0.8+)
 function weeklyNow() {
 	const A = 1797228000, W = 604800, rot = ["harvest", "dragon", "frost", "festival", "tower"], wk = Math.floor((Date.now() / 1000 - A) / W);
 	return { key: rot[((wk % 5) + 5) % 5], starts: new Date((A + wk * W) * 1000).toISOString(), ends: new Date((A + (wk + 1) * W) * 1000).toISOString() };
@@ -1507,7 +1515,10 @@ function seLoad(key) {
 let seTpl = "xmas", seDirty = false;
 $("seAdv").addEventListener("input", () => { seDirty = true; });
 $("seTheme").replaceChildren(...Object.entries(TH).map(([k, t]) => { const o = el("option", null, `${cap(t.obj)} (${t.tok} verir)`); o.value = k; return o; }));
-$("seDays").replaceChildren(...[3, 7, 14, 30].map((n) => { const b = el("button", null, n + " gün sürsün"); b.onclick = () => { const s = new Date($("seStart").value); if (!isNaN(s)) { $("seEnd").value = seLocal(new Date(s.getTime() + n * 864e5)); sePreview(); } }; return b; }));
+const seMonday = el("button", null, ""); // haftalık etkinlik değişirken başlarsa eski sürümlerde de kimsenin yarım ilerlemesi silinmez
+seMonday.textContent = `${fmt(weeklyNow().ends)} başlasın (haftalık etkinlik değişirken)`;
+seMonday.onclick = () => { const s = new Date($("seStart").value), e = new Date($("seEnd").value), n = new Date(weeklyNow().ends); $("seStart").value = seLocal(n); $("seEnd").value = seLocal(new Date(n.getTime() + (e > s ? e - s : 7 * 864e5))); seDirty = true; sePreview(); };
+$("seDays").replaceChildren(seMonday, ...[3, 7, 14, 30].map((n) => { const b = el("button", null, n + " gün sürsün"); b.onclick = () => { const s = new Date($("seStart").value); if (!isNaN(s)) { $("seEnd").value = seLocal(new Date(s.getTime() + n * 864e5)); sePreview(); } }; return b; }));
 function seTplBar() {
 	$("seTplBar").replaceChildren(...Object.entries(SEASON_TEMPLATES).map(([k, t]) => {
 		const b = el("button", "tpl" + (!seId && k === seTpl ? " on" : "")), i = el("div"), own = k === "empty";
@@ -1636,6 +1647,14 @@ $("seSave").onclick = async () => {
 	const start = new Date($("seStart").value), end = new Date($("seEnd").value);
 	if (!(end > start)) return say("seMsg", "Bitiş başlangıçtan sonra olmalı.", "err");
 	try {
+		if (!seId) {
+			const list = (await rpc("admin_events")).filter((e) => e.kind === "season" && e.status !== "ended" && new Date(e.starts_at) < end && new Date(e.ends_at) > start);
+			if (list.some((e) => thKey(e.params || {}) === thKey(d))) return say("seMsg", `Bu tarihlerde ${thOf(d).obj} çizimli başka bir etkinlik var. Aynı çizimden bir seferde bir tane olabilir.`, "err");
+			if (list.length >= 4) return say("seMsg", "Aynı anda en çok 4 görevli etkinlik olabilir.", "err");
+			const wk = weeklyNow(), gone = list.filter((e) => new Date(e.starts_at) < start).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)).slice(0, 1).map((e) => (e.params || {}).title || "Görevli etkinlik");
+			if (start > new Date(wk.starts) && start < new Date(wk.ends) - 6e4 && !list.some((e) => new Date(e.starts_at) < start)) gone.push(SEASON_TEMPLATES[wk.key].title);
+			if (gone.length && !await ask("Şimdi başlasın mı?", `${OLD_VER} ve öncesini kullanan oyuncularda ${gone.join(", ")} ilerlemesi silinir. Yeni sürümdekilerde hepsi birlikte sürer, bir şey silinmez.`, { yes: "Yine de başlat", danger: true })) return;
+		}
 		const r = await rpc("admin_event_save", { p_id: seId, p_kind: "season", p_starts: start.toISOString(), p_ends: end.toISOString(),
 			p_params: d, p_note: $("seNote").value || null });
 		if (!r.ok) return say("seMsg", r.error === "bad_kind_or_params" ? (d.theme === "xmas" ? "Sunucu bu etkinliği kabul etmedi, görevleri ve hediyeleri kontrol et." : "Sunucu şimdilik yalnız yılbaşı çizimli etkinliği kabul ediyor (0038_season_themes.sql çalıştırılmalı).") : errText(r), "err");
