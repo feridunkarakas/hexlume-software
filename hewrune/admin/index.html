@@ -1480,7 +1480,7 @@ function big(v) {
 	for (const [d, s] of u) if (Math.abs(n) >= d) return (n / d).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + s;
 	return num(n);
 }
-const AD_NAMES = { boss: "Boss", speed: "Hız", offline: "Çevrimdışı", rebirth: "Doğuş", tower_floor: "Kule katı", free_chest: "Bedava sandık",
+const AD_NAMES = { shop_nal: "Market: 20 Nal", shop_books: "Market: 8 kitap", shop_food: "Market: 15 mama", shop_ench: "Market: 3 Efsun Taşı", shop_stones: "Market: 60 taş", boss: "Boss", speed: "Hız", offline: "Çevrimdışı", rebirth: "Doğuş", tower_floor: "Kule katı", free_chest: "Bedava sandık",
 	diamonds: "Elmas", egg: "Yumurta", boost: "Bonus", chest: "Sandık", boost_multi: "Çoklu Vuruş", boost_speed: "Hızlı Saldırı", boost_damage: "2x Güç", boost_coin: "2x Para",
 	boss_key: "Boss Anahtarı", tower_ticket: "Kule bileti", egg_speed: "Kuluçka hızlandırma", extra_time: "Ek süre", store: "20 elmas", level_reward: "Seviye ödülü", dungeon_entry: "Zindan hakkı", dungeon: "Zindan ödülü", dungeon_all: "Zindan toplu ödül",
 	world_entry: "Dünya Bossu hakkı", expedition: "Sefer ödülü", expedition_entry: "Sefer hakkı", expedition_revive: "Sefere devam", expedition_reroll: "Sefer güçlerini yenileme" };
@@ -1501,8 +1501,9 @@ const GN = {"boss":{"hollow_stump":"Kovuk Kütük","forest_elder":"Orman Atası"
 const RARITY = [["Sıradan", "#9aa0a6"], ["Sıra Dışı", "#4caf50"], ["Nadir", "#2f80ed"], ["Epik", "#9b51e0"], ["Efsanevi", "#f2c94c"], ["Mistik", "#ee4444"], ["Mistik 1", "#ee4444"], ["Mistik 2", "#ee4444"], ["Mistik 3", "#ee4444"]];
 const SLOTS = [["weapon", "Silah"], ["helmet", "Başlık"], ["armor", "Zırh"], ["gloves", "Eldiven"], ["boots", "Bot"], ["ring", "Yüzük"]];
 const PP_TABS = [["sum", "Özet"], ["moves", "Hareketler"], ["grow", "İlerleme"], ["hero", "Karakter"], ["money", "Alım ve reklam"], ["talk", "Mesajlar"]];
-const EV_CATS = [["all", "Hepsi"], ["fight", "Savaş"], ["ad", "Reklam ödülü"], ["prog", "İlerleme"], ["buy", "Satın alma"], ["err", "Hata ve uyarı"], ["dia", "Elmas"]];
-const EV_COLOR = { fight: "var(--gold)", ad: "var(--accent2)", prog: "var(--good)", buy: "#c58cff", err: "var(--bad)", dia: "var(--muted)" };
+const EV_CATS = [["all", "Hepsi"], ["fight", "Savaş"], ["ad", "Reklam ödülü"], ["prog", "İlerleme"], ["buy", "Satın alma"], ["err", "Hata ve uyarı"], ["dia", "Elmas"], ["guide", "Rehber"]];
+const EV_COLOR = { fight: "var(--gold)", ad: "var(--accent2)", prog: "var(--good)", buy: "#c58cff", err: "var(--bad)", dia: "var(--muted)", guide: "var(--dim)" };
+const GUIDES = { walk: "Yürüme", power: "Güç", upgrade: "Yükseltme", boss: "Boss", tower: "Kule", diamond: "Elmas", runes: "Rünler", auto: "Otomatik yükseltme" }, DUNGEONS = { stones: "Taş", books: "Kitap", food: "Mama" };
 let pp = null;
 
 function card(title, sub, ...nodes) { const c = section(title, sub); c.append(...nodes.filter(Boolean)); return c; }
@@ -1630,7 +1631,9 @@ function didText(j) {
 	if (n("ad:tower_floor")) out.push(`${n("ad:tower_floor")} kule katı ödülünü katladı`);
 	if (n("chapter")) out.push("yeni bölüme geçti");
 	if (n("ad:store")) out.push("marketten 20 elmas aldı");
-	if (n("ad:expedition")) out.push("sefer ödülü aldı");
+	if (n("expedition:win") || n("ad:expedition")) out.push("sefer ödülü aldı");
+	if (n("dungeon:win")) out.push("zindan geçti");
+	if (n("world_boss:end")) out.push("Dünya Bossu'na vurdu");
 	const t = out.join(", ");
 	return t ? t[0].toLocaleUpperCase("tr") + t.slice(1) : "Görev, sandık ya da başka bir oyun ödülü";
 }
@@ -1674,12 +1677,12 @@ function ppSum() {
 }
 
 // --- hareketler: gün > oturum > birleştirilmiş satırlar ---
-function evCat(e) { return e.kind !== "event" || ["tamper", "iap_rejected", "iap_unverified"].includes(e.name) ? "err" : ({ ad: "ad", boss: "fight", tower: "fight", purchase: "buy" })[e.name] || "prog"; }
+function evCat(e) { return e.kind !== "event" || ["tamper", "iap_rejected", "iap_unverified"].includes(e.name) ? "err" : ({ ad: "ad", boss: "fight", tower: "fight", expedition: "fight", dungeon: "fight", world_boss: "fight", purchase: "buy", guide: "guide" })[e.name] || "prog"; }
 function ppMoves() {
 	const days = pp.g.days || [];
 	if (!days.length) return [none("Son 30 günde kayıtlı hareket yok.")];
 	const strip = el("div", "days"), host = el("div");
-	days.forEach((d) => { const b = el("button", null, d.day === trDay(Date.now()) ? "Bugün" : dayName(d.day)); b.append(el("small", null, dur(d.seconds)), el("small", null, `${num(d.moves)} hareket`)); b.onclick = () => pick(d.day); b.dataset.day = d.day; strip.append(b); });
+	days.forEach((d) => { const b = el("button", null, d.day === trDay(Date.now()) ? "Bugün" : dayName(d.day)); b.append(el("small", null, dur(d.seconds)), el("small", null, `${num(d.sessions)} oturum`)); b.onclick = () => pick(d.day); b.dataset.day = d.day; strip.append(b); });
 	const pick = async (day) => {
 		const me = pp; pp.day = day;
 		[...strip.children].forEach((b) => b.classList.toggle("on", b.dataset.day === day));
@@ -1698,7 +1701,7 @@ function drawDay(host, d) {
 	(d.events || []).forEach((e) => { const t = new Date(e.at).getTime(); home(t).ev.push({ ...e, t, cat: evCat(e) }); });
 	const sv = d.saves || [];
 	sv.forEach((s, i) => { if (i && Number(s[1]) !== Number(sv[i - 1][1])) { const t = new Date(s[0]).getTime(); home(t).dia.push({ t, cat: "dia", from: Number(sv[i - 1][1]), to: Number(s[1]) }); } });
-	const count = (k) => ses.reduce((a, s) => a + (k === "all" ? s.ev.length : k === "dia" ? s.dia.length : s.ev.filter((e) => e.cat === k).length), 0);
+	const count = (k) => ses.reduce((a, s) => a + (k === "all" ? s.ev.filter((e) => e.cat !== "guide").length : k === "dia" ? s.dia.length : s.ev.filter((e) => e.cat === k).length), 0);
 	if (pp.cat !== "all" && !count(pp.cat)) pp.cat = "all";
 	const bar = el("div", "filters"); bar.style.margin = "0 0 12px";
 	EV_CATS.filter(([k]) => k === "all" || count(k)).forEach(([k, t]) => { const b = el("button", k === pp.cat ? "on" : "", `${t} ${num(count(k))}`); b.onclick = () => { pp.cat = k; drawDay(host, d); }; bar.append(b); });
@@ -1706,7 +1709,7 @@ function drawDay(host, d) {
 	host.replaceChildren(bar, ...(boxes.length ? boxes : [none("Bu gün için hareket yok.")]));
 }
 function sessionBox(s, open) {
-	const all = pp.cat === "all", rows = all ? s.ev : pp.cat === "dia" ? s.dia : s.ev.filter((e) => e.cat === pp.cat);
+	const all = pp.cat === "all", rows = all ? s.ev.filter((e) => e.cat !== "guide") : pp.cat === "dia" ? s.dia : s.ev.filter((e) => e.cat === pp.cat);
 	if (!all && !rows.length) return null;
 	const box = el("details", "ses"), top = el("summary"), t = el("div", "t", `${clock(s.a)} – ${clock(s.b)}`), sum = el("div", "sum");
 	t.append(el("small", null, dur(s.sec)));
@@ -1740,8 +1743,10 @@ function mergeRows(rows) {
 		const last = out[out.length - 1];
 		if (e.cat === "dia") { out.push({ cat: "dia", a: e.t, b: e.t, items: [e] }); continue; }
 		const k = e.detail && e.detail.key;
+		// sefer / zindan / dünya bossu: başlangıç ve bitiş tek satır
+		if (last && ["expedition", "dungeon", "world_boss"].includes(e.name) && last.name === e.name && last.items[0].detail.key === "start" && k !== "start") { last.items = [e]; last.b = e.t; continue; }
 		if (last && e.name === "ad" && k === "boss" && last.name === "boss") { last.x3 = (last.x3 || 0) + 1; last.b = e.t; continue; }
-		const sig = e.kind !== "event" ? "err" : e.name === "boss" ? "boss:" + k : e.name === "ad" ? "ad" : null;
+		const sig = e.kind !== "event" ? "err" : e.name === "boss" ? "boss:" + k : e.name === "ad" ? "ad" : e.name === "guide" ? "guide" : null;
 		if (last && sig && last.sig === sig && e.t - last.b < 6e5) { last.items.push(e); last.b = e.t; continue; }
 		out.push({ cat: e.cat, name: e.name, sig, a: e.t, b: e.t, items: [e] });
 	}
@@ -1749,7 +1754,7 @@ function mergeRows(rows) {
 }
 function tally(list) { const m = new Map(); list.forEach((v) => m.set(v, (m.get(v) || 0) + 1)); return [...m].map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join(", "); }
 function evRow(r) {
-	const row = el("div", "ev"), dot = el("i"), body = el("div"), n = r.items.length, e = r.items[0];
+	const row = el("div", "ev"), dot = el("i"), body = el("div"), n = r.items.length, e = r.items[0], d = e.detail || {};
 	dot.style.setProperty("--c", EV_COLOR[r.cat]);
 	const put = (title, sub) => { body.append(el("span", null, title)); if (sub) body.append(" ", el("span", "d", sub)); };
 	if (r.cat === "dia") put(`${e.to > e.from ? "+" : "−"}${num(Math.abs(e.to - e.from))} elmas`, `${num(e.from)} → ${num(e.to)}`);
@@ -1758,6 +1763,10 @@ function evRow(r) {
 		s.append(" ", el("span", "d", "ayrıntı")); box.append(s, el("pre", null, tally(r.items.map((i) => (i.message || i.name).trim())))); body.append(box);
 	} else if (e.name === "boss") { const win = e.detail.key === "win"; put(n > 1 ? `${n} boss ${win ? "yendi" : "savaşını kaybetti"}` : win ? "Boss yendi" : "Boss savaşını kaybetti", tally(r.items.map((i) => GN.boss[i.detail.boss] || i.detail.boss || "?")) + (r.x3 ? `. ${r.x3 >= n && n > 1 ? "Hepsinde" : r.x3 > 1 ? `${r.x3} kez` : ""} 3 kat ödül aldı`.replace(".  3", ". 3") : "")); }
 	else if (e.name === "ad") put(n > 1 ? `${n} reklam ödülü` : "Reklam ödülü", tally(r.items.map((i) => AD_NAMES[i.detail.key] || i.detail.key || "?")));
+	else if (e.name === "guide") put("Rehber ipuçları", tally(r.items.map((i) => { const [g, st] = String(i.detail.key || "").split(":"); return `${GUIDES[g] || g} ${st === "end" ? "bitti" : (st || "").startsWith("skip") ? "geçildi" : st + ". adım"}`; })));
+	else if (e.name === "expedition") put(d.key === "start" ? "Sefere başladı" : d.key === "win" ? "Seferi bitirdi" : "Seferde yenildi", [d.lv != null ? `Seviye ${num(d.lv)}` : "", d.room != null ? `${num(d.room)} oda` : "", d.sec != null ? dur(d.sec) : ""].filter(Boolean).join(" · "));
+	else if (e.name === "dungeon") put(d.key === "start" ? "Zindana girdi" : "Zindanı geçti", [DUNGEONS[d.kind] || d.kind, d.lv != null ? `${num(d.lv)}. kat` : ""].filter(Boolean).join(" · "));
+	else if (e.name === "world_boss") put(d.key === "start" ? "Dünya Bossu savaşına girdi" : "Dünya Bossu savaşı", d.pts != null ? `${num(d.pts)} puan` : "");
 	else put(EVENT_NAMES[e.name] || e.name, eventText(e));
 	row.append(el("time", null, clock(r.a)), dot, body);
 	return row;
@@ -2349,7 +2358,7 @@ async function loadChat() {
 $("refreshLogs").onclick = () => loadLogs();
 $("logKind").onchange = $("logDays").onchange = () => loadLogs();
 const KIND_COL = { error: "#f9c22b", crash: "#f05d5d", event: "#5ab4ff" };
-const EVENT_NAMES = { session: "Oturum açıldı", session_end: "Oturum kapandı", chapter: "Bölüme ulaştı", ad: "Reklam izlendi", purchase: "Satın alma", rebirth: "Yeniden doğuş", stage: "Aşama geçti", stats: "Oyuncu özeti", boss: "Boss savaşı", tower: "Kule koşusu", tamper: "Elmasa ya da altına dışarıdan müdahale", iap_rejected: "Sahte satın alma reddedildi", iap_unverified: "Satın alma doğrulanamadan verildi" };
+const EVENT_NAMES = { session: "Oturum açıldı", session_end: "Oturum kapandı", chapter: "Bölüme ulaştı", ad: "Reklam izlendi", purchase: "Satın alma", rebirth: "Yeniden doğuş", stage: "Aşama geçti", stats: "Oyuncu özeti", boss: "Boss savaşı", tower: "Kule koşusu", tamper: "Elmasa ya da altına dışarıdan müdahale", iap_rejected: "Sahte satın alma reddedildi", iap_unverified: "Satın alma doğrulanamadan verildi", expedition: "Sefer", dungeon: "Zindan", world_boss: "Dünya Bossu", guide: "Rehber ipucu", update: "Güncelleme uyarısı", link: "Bağlantı açtı", rate: "Puan verme penceresi" };
 async function loadLogs() {
 	const kind = $("logKind").value, days = Number($("logDays").value);
 	say("logsMsg", "Yükleniyor…");
