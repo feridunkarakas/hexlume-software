@@ -1780,6 +1780,7 @@ function playerItem(p) {
 	const sus = suspects.get(p.user_id), who = el("div", "who"), id = el("div"), name = el("b", null, p.nickname || "?");
 	const tag = (t, c) => { const b = el("span", "badge " + (c || ""), t); name.append(b); return b; };
 	if (p.banned) tag("Yasaklı", "banned");
+	if (p.gc_linked) tag("Game Center", "gc");
 	if (p.hidden) tag("Gizli", "hidden-b");
 	if (sus) tag("Şüpheli", "banned");
 	if (isTestDevice(p.device) && (!/^OnePlus/i.test(p.device) || Number(p.play_seconds) < 600)) tag("Test cihazı", "test").title = "Google'ın deneme telefonu ya da bizim bilgisayarımız; gerçek oyuncu değil";
@@ -1871,6 +1872,8 @@ function ppHead() {
 	const top = el("div", "pp-top"), id = el("div", "pp-id"), h = el("h2", null, p.nickname || "?"), act = el("div", "pp-act");
 	const tag = (t, c) => h.append(el("span", "badge " + (c || ""), t));
 	if (p.banned) tag("Yasaklı", "banned");
+	if (p.gc_linked) tag("Game Center", "gc");
+	else if (p.gc_linked === false && p.platform !== "Android") tag("Game Center bağlı değil", "ended");
 	if (p.hidden) tag("Gizli", "hidden-b");
 	if (sus) tag("Şüpheli", "banned");
 	if (Date.now() - new Date(p.created_at) < 864e5) tag("Yeni", "scheduled");
