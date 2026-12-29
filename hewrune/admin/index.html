@@ -1370,7 +1370,7 @@ function playerItem(p) {
 	// 2026-11-20 (Feridun): kullanıcı silme (sunucu: 0017_admin_delete_player.sql). Onay için oyuncunun ID'si yazılır.
 	item("Kullanıcıyı sil", "danger", async () => {
 		const code = await ask(`${p.nickname} silinsin mi?`,
-			`Hesap, skorlar, bulut kaydı ve geçmiş kalıcı olarak silinir; geri alınamaz. Telefondaki yerel kayıt silinemez. Onaylamak için oyuncunun ID'sini yaz: ${p.public_id}`,
+			`Hesap, skorlar, bulut kaydı ve geçmiş kalıcı olarak silinir; geri alınamaz. Telefondaki yerel kayıt silinemez.${p.banned ? " DİKKAT: oyuncu yasaklı. Silersen oyunu telefonda duran oyuncu yasaksız yeni hesapla devam edebilir; silmeden yasaklı bırakmak daha iyi." : ""} Onaylamak için oyuncunun ID'sini yaz: ${p.public_id}`,
 			{ yes: "Kalıcı olarak sil", danger: true, input: "", placeholder: p.public_id });
 		if (code === null) return;
 		done(rpc("admin_delete_player", { p_user: p.user_id, p_confirm: code.trim() }), "Kullanıcı silindi.");
