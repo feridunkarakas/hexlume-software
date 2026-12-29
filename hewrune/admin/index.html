@@ -1235,7 +1235,7 @@ async function loadTodo() {
 	if (ch) chatBadge(rep);
 	const rows = [[fb && Number((fb.counts || {}).new || 0), "okunmamış geri bildirim", () => openTab("feedback", "new")],
 		[ch && rep, "şikâyet edilen sohbet mesajı", () => openTab("chat", "reported")],
-		[su && su.length, "şüpheli oyuncu", () => { plFilter = "suspect"; drawFilters(); plCount = 0; openTab("players"); }],
+		[su && su.filter((s) => !s.banned).length, "şüpheli oyuncu", () => { plFilter = "suspect"; drawFilters(); plCount = 0; openTab("players"); }],
 		[lg, "çökme (son 24 saat)", () => openTab("logs", "crash")]];
 	const out = rows.filter(([n]) => n).map(([n, t, fn]) => { const b = el("button", "todo"); b.append(el("b", null, num(n)), el("span", null, t), el("i", null, "Bak")); b.onclick = fn; return b; });
 	const bad = r.filter((x) => x.status === "rejected").length;
@@ -1707,7 +1707,7 @@ async function searchPlayers(more = false) {
 	} catch (e) { if (seq === plSeq) say("plMsg", /admin_players2/.test(e.message) ? "Yeni liste için supabase/migrations/0022_admin_insights.sql çalıştırılmalı." : e.message, "err"); }
 }
 
-// --- şüpheli hesaplar (sunucu: 0033_suspects.sql); kimse kendiliğinden yasaklanmaz ---
+// --- şüpheli hesaplar (sunucu: 0033_suspects.sql, 0040_auto_hold.sql); kimse kendiliğinden yasaklanmaz, bariz hileci (auto) kenara alınır ---
 let suspects = new Map();
 let suspectsOk = false;  // liste gerçekten okundu mu (oyuncu sayfası "iz yok" diyebilsin)
 async function loadSuspects() {
@@ -1715,7 +1715,7 @@ async function loadSuspects() {
 	catch (e) { suspects = new Map(); suspectsOk = false; if (plFilter === "suspect") throw new Error(/admin_suspects/.test(e.message) ? "Şüpheli listesi için supabase/migrations/0033_suspects.sql çalıştırılmalı." : e.message); }
 }
 async function suspectPlayers(q) {
-	const rows = await Promise.all([...suspects.values()].map((s) => rpc("admin_players2", { p_query: s.public_id, p_sort: "seen", p_filter: "all", p_limit: 1, p_offset: 0 })));
+	const rows = await Promise.all([...suspects.values()].filter((s) => !s.banned).map((s) => rpc("admin_players2", { p_query: s.public_id, p_sort: "seen", p_filter: "all", p_limit: 1, p_offset: 0 })));
 	const k = q.toLocaleLowerCase("tr"), items = rows.flatMap((r) => r.items).filter((p) => !k || `${p.nickname} ${p.public_id}`.toLocaleLowerCase("tr").includes(k));
 	return { total: items.length, items };
 }
@@ -1723,7 +1723,9 @@ function suspectText(s) {
 	return s.reasons.map((r) => ({
 		fake_purchase: "Sahte satın alma",
 		diamond_jump: `Elması bir anda ${num(r.from)} iken ${num(r.to)} oldu`,
-		diamond_high: `Olağan dışı çok elması var: ${num(r.to)}`,
+		diamond_high: "Olağan dışı çok elması var" + (r.to != null ? `: ${num(r.to)}` : ""),
+		no_receipt: "Alımının mağaza numarası yok, sahte",
+		double_buy: "Bir kez alınabilen Reklamsız'ı üst üste aldı, sahte",
 		tamper: "Oyun açıkken elması ya da altını dışarıdan değiştirmeyi denedi" }[r.kind] || r.kind) + ` (${fmt(r.at)})`).join(" · ");
 }
 
@@ -1742,7 +1744,7 @@ function playerMenu(p, after, inPage = false) {
 		catch (e) { toast(e.message, "err"); }
 	};
 	if (sus) item("Temiz say", null, async () => {
-		if (!await ask(`${p.nickname} temiz sayılsın mı?`, "Bugüne kadarki şüpheler listeden kalkar. Yeni bir şey olursa yeniden görünür.", { yes: "Temiz say" })) return;
+		if (!await ask(`${p.nickname} temiz sayılsın mı?`, sus.auto ? "Sıralama, sohbet ve Dünya Bossu yeniden açılır, alımları sayılır. Yeni bir hile görülürse yine kenara alınır." : "Bugüne kadarki şüpheler listeden kalkar. Yeni bir şey olursa yeniden görünür.", { yes: "Temiz say" })) return;
 		done(rpc("admin_suspect_clear", { p_user: p.user_id }), "Temiz sayıldı.");
 	});
 	if (p.banned) item("Yasağı kaldır", null, () => done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: false, p_hidden: p.hidden, p_reason: null }), "Yasak kaldırıldı."));
@@ -1787,7 +1789,7 @@ function playerItem(p) {
 	if (p.banned) tag("Yasaklı", "banned");
 	if (p.gc_linked) tag("Game Center", "gc");
 	if (p.hidden) tag("Gizli", "hidden-b");
-	if (sus) tag("Şüpheli", "banned");
+	if (sus && !p.banned) tag(sus.auto ? "Kenarda" : "Şüpheli", "banned");
 	if (isTestDevice(p.device) && (!/^OnePlus/i.test(p.device) || Number(p.play_seconds) < 600)) tag("Test cihazı", "test").title = "Google'ın deneme telefonu ya da bizim bilgisayarımız; gerçek oyuncu değil";
 	else if (Date.now() - new Date(p.created_at) < 864e5) tag("Yeni", "scheduled");
 	id.append(name, el("small", null, p.public_id || ""));
@@ -1880,7 +1882,7 @@ function ppHead() {
 	if (p.gc_linked) tag("Game Center", "gc");
 	else if (p.gc_linked === false && p.platform !== "Android") tag("Game Center bağlı değil", "ended");
 	if (p.hidden) tag("Gizli", "hidden-b");
-	if (sus) tag("Şüpheli", "banned");
+	if (sus && !p.banned) tag(sus.auto ? "Kenarda" : "Şüpheli", "banned");
 	if (Date.now() - new Date(p.created_at) < 864e5) tag("Yeni", "scheduled");
 	if (pp.cur && pp.cur.no_ads) tag("Reklamsız", "buyer");
 	const copy = el("button", "link", p.public_id || "");
@@ -1985,7 +1987,7 @@ function ppSum() {
 	const { p, x, g, cur } = pp, sus = suspects.get(p.user_id), out = [];
 	const now = el("div", "pp-now" + (sus || p.banned ? " warn" : ""));
 	if (p.banned) now.append(el("b", null, "Yasaklı"), el("span", null, p.reason ? "Sebep: " + p.reason : "Sebep yazılmamış"));
-	else if (sus) now.append(el("b", null, "Şüpheli"), el("span", null, suspectText(sus)));
+	else if (sus) now.append(el("b", null, sus.auto ? "Kenarda" : "Şüpheli"), el("span", null, suspectText(sus) + (sus.auto ? ". Kendiliğinden kenara alındı: sıralamaya, sohbete ve Dünya Bossu'na giremez, sahte alımı satışa sayılmaz. Oyunu sıfırlanmadı. Hileyse yasakla, değilse ⋯ menüsünden \"Temiz say\"." : "")));
 	else if (!suspectsOk) now.append(el("b", null, "Şüpheli listesi okunamadı"), el("span", null, "Yenile'ye basıp tekrar dene."));
 	else now.append(el("b", null, "Şüpheli bir iz yok"), el("span", null, pp.h.gc_linked ? "Sahte alım, ani elmas sıçraması ve dışarıdan müdahale izine bakıldı." : "Game Center'a bağlı olmadığı için elmas geçmişi izlenemiyor; yalnız sahte alım ve müdahale izine bakıldı."));
 	out.push(now);
