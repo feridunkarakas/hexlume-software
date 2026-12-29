@@ -382,7 +382,7 @@ main { padding: 28px 36px 60px; max-width: 1160px; }
 .more .menu button.danger { color: #ff8f8f; }
 .more .menu button.danger:hover { background: rgba(239, 91, 91, .12); }
 /* 2026-12-29 bütün sayfalar yeniden düzenlendi: gruplu menü, sayfa içi bölümler, tek tip satırlar */
-main { max-width: 1320px; }
+main { max-width: 1640px; }
 nav#tabs .grp { color: var(--dim); font-size: 12px; font-weight: 600; padding: 14px 10px 4px; }
 nav#tabs button .badge { margin-left: auto; background: var(--bad); border-color: var(--bad); color: #fff; padding: 0 7px; }
 nav#tabs button .badge.hidden { display: none; }
@@ -1083,8 +1083,8 @@ function dotMenu(list) {
 function stateBadge(text, cls) { return el("span", "badge state " + (cls || ""), text); }
 function playerRef(p) { const d = el("div"); d.append(p.public_id ? playerLink(p) : el("b", null, p.nickname || "Silinmiş oyuncu")); if (p.public_id) d.append(el("small", null, p.public_id)); return d; }
 const phoneName = (p) => p === "iOS" ? "iPhone" : p || "?";
-// Google'ın inceleme telefonları (Feridun, 2026-12-29): hep OnePlus8Pro, oturumlar 20 saniye kadar
-const isTestDevice = (d) => /^OnePlus\s?8\s?Pro$/i.test(d || "");
+// Google'ın inceleme telefonları (Feridun, 2026-12-29): hep OnePlus8Pro, oturumlar 20 saniye kadar. Mac ve Android emülatörü: bizim geliştirme çalıştırmalarımız.
+const isTestDevice = (d) => /^OnePlus\s?8\s?Pro$|^Mac\d|^sdk_gphone/i.test(d || "");
 function tile(v, label, note, cls) { const x = el("div", "stat"); x.append(el("b", null, v), el("span", null, label)); if (note) x.append(el("small", cls || "", note)); return x; }
 
 // --- özet ---
@@ -1151,7 +1151,12 @@ $("dashDays").onchange = () => loadStats();
 function chatBadge(n) { $("chatBadge").textContent = n; $("chatBadge").classList.toggle("hidden", !n); }
 // İlgilenilmesi gerekenler; menüdeki sayılar da buradan dolar
 async function loadTodo() {
-	const r = await Promise.allSettled([rpc("admin_feedback_list", { p_status: "new", p_limit: 1 }), rpc("admin_chat_list", { p_limit: 500 }), rpc("admin_suspects"), rpc("admin_log_stats", { p_days: 1 })]);
+	// Test cihazlarındaki çökmeler sayılmaz (oyunu bilgisayarda kapatmak da çökme gibi kaydoluyor)
+	const realCrashes = async () => {
+		const g = await rpc("admin_log_groups", { p_kind: "crash", p_days: 1 }), day = Date.now() - 864e5;
+		return (await Promise.all(g.map((x) => rpc("admin_log_list", { p_sig: x.sig, p_limit: 200 })))).flat().filter((r) => new Date(r.at) > day && !isTestDevice(r.device)).length;
+	};
+	const r = await Promise.allSettled([rpc("admin_feedback_list", { p_status: "new", p_limit: 1 }), rpc("admin_chat_list", { p_limit: 500 }), rpc("admin_suspects"), realCrashes()]);
 	const [fb, ch, su, lg] = r.map((x) => x.status === "fulfilled" ? x.value : null);
 	const rep = ch ? (ch.items || []).filter((m) => m.reports > 0 && !m.hidden).length : 0;
 	if (fb) fbBadge(fb.counts || {});
@@ -1159,7 +1164,7 @@ async function loadTodo() {
 	const rows = [[fb && Number((fb.counts || {}).new || 0), "okunmamış geri bildirim", () => openTab("feedback", "new")],
 		[ch && rep, "şikâyet edilen sohbet mesajı", () => openTab("chat", "reported")],
 		[su && su.length, "şüpheli oyuncu", () => { plFilter = "suspect"; drawFilters(); plCount = 0; openTab("players"); }],
-		[lg && Number(lg.crashes), "çökme (son 24 saat)", () => openTab("logs", "crash")]];
+		[lg, "çökme (son 24 saat)", () => openTab("logs", "crash")]];
 	const out = rows.filter(([n]) => n).map(([n, t, fn]) => { const b = el("button", "todo"); b.append(el("b", null, num(n)), el("span", null, t), el("i", null, "Bak")); b.onclick = fn; return b; });
 	const bad = r.filter((x) => x.status === "rejected").length;
 	if (!out.length && !bad) out.push(el("p", "muted", "Şu an bakman gereken bir şey yok."));
@@ -1582,7 +1587,7 @@ function playerItem(p) {
 	if (p.banned) tag("Yasaklı", "banned");
 	if (p.hidden) tag("Gizli", "hidden-b");
 	if (sus) tag("Şüpheli", "banned");
-	if (isTestDevice(p.device) && Number(p.play_seconds) < 600) tag("Test cihazı", "test").title = "Google'ın oyunu otomatik deneyen telefonu; gerçek oyuncu değil";
+	if (isTestDevice(p.device) && (!/^OnePlus/i.test(p.device) || Number(p.play_seconds) < 600)) tag("Test cihazı", "test").title = "Google'ın deneme telefonu ya da bizim bilgisayarımız; gerçek oyuncu değil";
 	else if (Date.now() - new Date(p.created_at) < 864e5) tag("Yeni", "scheduled");
 	id.append(name, el("small", null, p.public_id || ""));
 	const live = Date.now() - new Date(p.last_seen_at) < 9e5;
