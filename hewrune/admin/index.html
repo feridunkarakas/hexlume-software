@@ -1747,10 +1747,15 @@ function playerMenu(p, after, inPage = false) {
 	});
 	if (p.banned) item("Yasağı kaldır", null, () => done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: false, p_hidden: p.hidden, p_reason: null }), "Yasak kaldırıldı."));
 	else item("Yasakla", "danger", async () => {
-		const why = await ask(`${p.nickname} yasaklansın mı?`, "Skorları silinir ve sıralamaya giremez.", { yes: "Yasakla", danger: true, input: "" });
+		const why = await ask(`${p.nickname} yasaklansın mı?`, "Skorları silinir, sıralamaya ve sohbete giremez. Telefonundaki oyun internetle açıldığında baştan başlar: elması ve eşyaları gider. 1.1.1 ve sonrasında oyunu hiç açamaz.", { yes: "Yasakla", danger: true, input: "" });
 		if (why === null) return;
 		done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: true, p_hidden: p.hidden, p_reason: why }), "Yasaklandı.");
 	});
+	if (p.banned && Number(p.buys) > 0) item("Alımları sahte, satıştan çıkar", null, async () => {
+		if (!await ask(`${p.nickname}: alımlar sahte mi?`, `${num(p.buys)} alımı satışlardan ve gelirden çıkar. Kayıt silinmez, geri alınabilir.`, { yes: "Satıştan çıkar" })) return;
+		done(rpc("admin_fake_sales", { p_user: p.user_id, p_on: true }), "Alımları satıştan çıkarıldı.");
+	});
+	if (inPage && pp && pp.g && pp.g.flags && pp.g.flags.fake_sales) item("Alımlarını yeniden say", null, () => done(rpc("admin_fake_sales", { p_user: p.user_id, p_on: false }), "Alımları yeniden sayılıyor."));
 	item(p.hidden ? "Sıralamada göster" : "Sıralamada gizle", null, async () => {
 		if (!p.hidden && !await ask(`${p.nickname} gizlensin mi?`, "Sıralamada görünmez, skorları silinir.", { yes: "Gizle" })) return;
 		done(rpc("admin_set_flags", { p_user: p.user_id, p_banned: p.banned, p_hidden: !p.hidden, p_reason: p.reason }), "Güncellendi.");
@@ -2328,7 +2333,7 @@ $("refreshLog").onclick = () => loadLog();
 const SETTING_TEXT = { calendar_events: (v) => `Hafta sonu takvimini ${Number(v) ? "açtın" : "kapattın"}`, nickname_change_sec: (v) => `Ad değiştirme beklemesini ${Math.round(v / 86400)} gün yaptın`,
 	latest_ios: (v) => `iPhone yeni sürüm uyarısı: ${verText(v) || "kapalı"}`, latest_android: (v) => `Android yeni sürüm uyarısı: ${verText(v) || "kapalı"}`,
 	min_ios: (v) => `iPhone zorunlu sürüm: ${verText(v) || "kapalı"}`, min_android: (v) => `Android zorunlu sürüm: ${verText(v) || "kapalı"}` };
-const AUDIT_CAT = { set_flags: "player", delete_scores: "player", reset_nickname: "player", delete_player: "player", suspect_clear: "player", mail_send: "gift", mail_delete: "gift", promo_create: "gift", promo_active: "gift", event_save: "event", event_end: "event" };
+const AUDIT_CAT = { set_flags: "player", delete_scores: "player", reset_nickname: "player", delete_player: "player", suspect_clear: "player", fake_sales: "player", mail_send: "gift", mail_delete: "gift", promo_create: "gift", promo_active: "gift", event_save: "event", event_end: "event" };
 let auditList = [], auditWho = new Map();
 // [cümle, ikinci satır]; kayıt yalnız kimlik tutuyorsa ad listeden bulunur
 function auditText(a) {
@@ -2339,6 +2344,7 @@ function auditText(a) {
 		case "delete_scores": return [`${who}: skorları silindi`];
 		case "reset_nickname": return [`Bir oyuncunun adı sıfırlandı, yeni adı ${d.nickname || "?"}`];
 		case "delete_player": return [`${d.nickname || "?"} (${d.public_id || "?"}): hesabı silindi`];
+		case "fake_sales": return [d.on ? `${who}: alımları sahte sayıldı` : `${who}: alımları yeniden sayıldı`];
 		case "suspect_clear": return [`${who}: temiz sayıldı`];
 		case "mail_send": return [`${d.grant ? "Hediye" : "Duyuru"} gönderildi: ${to(d)}`, `${d.grant ? grantText(d.grant) + " · " : ""}${d.title || ""}`];
 		case "mail_delete": { const m = mails.find((x) => x.detail.id === d.id); return ["Hediye kaydı silindi" + (m ? ": " + to(m.detail) : ""), m ? `${m.detail.grant ? grantText(m.detail.grant) + " · " : ""}${m.detail.title || ""}` : ""]; }
