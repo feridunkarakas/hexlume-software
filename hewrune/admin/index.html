@@ -753,7 +753,7 @@ button.q-row:hover, button.t-step:hover { background: var(--panel3); }
 							<div class="gf-ver hidden"><label for="gfVer">Sürüm</label><input id="gfVer" maxlength="16" placeholder="ör. 1.1.0" inputmode="decimal"></div>
 						</div>
 						<p class="muted small" id="gfCount" style="margin:10px 0 0"></p></div></div>
-					<div class="step"><div class="no">2</div><div class="in"><h2>Ne gönderiyorsun</h2><p class="sub">En fazla 6 tür. Toplu gönderimde hepsi 0 kalırsa ödülsüz duyuru olur.</p><div class="grant-grid" id="gfGrant"></div></div></div>
+					<div class="step"><div class="no">2</div><div class="in"><h2>Ne gönderiyorsun</h2><p class="sub">Oyundaki her ödül burada. En fazla 20 tür. Toplu gönderimde hepsi 0 kalırsa ödülsüz duyuru olur.</p><div class="grant-grid" id="gfGrant"></div></div></div>
 					<div class="step"><div class="no">3</div><div class="in"><h2>Mesaj</h2>
 						<div class="row"><div style="flex:3 1 220px"><label for="gfTitle">Başlık</label><input id="gfTitle" maxlength="80" placeholder="Hediye"></div>
 						<div><label for="gfDays">Kaç gün içinde alınabilir</label><input id="gfDays" type="number" min="1" max="365" value="30"></div></div>
@@ -771,7 +771,7 @@ button.q-row:hover, button.t-step:hover { background: var(--panel3); }
 							<div class="row"><div style="flex:2 1 260px"><label for="pcCode">Harf, rakam, _ ve -</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="pcCode" maxlength="24" placeholder="ör. HEWRUNE2026" style="text-transform:uppercase;flex:1 1 auto;min-width:0"><button class="fit" id="pcRandom" type="button">Rastgele</button></div></div>
 							<div><label for="pcMax">Kaç kişi (0 = sınırsız)</label><input id="pcMax" type="number" min="0" value="0"></div>
 							<div><label for="pcDays">Kaç gün (0 = süresiz)</label><input id="pcDays" type="number" min="0" max="365" value="30"></div></div></div></div>
-						<div class="step"><div class="no">2</div><div class="in"><h2>Ödül</h2><p class="sub">En az 1, en fazla 6 tür</p><div class="grant-grid" id="pcGrant"></div></div></div>
+						<div class="step"><div class="no">2</div><div class="in"><h2>Ödül</h2><p class="sub">En az 1, en fazla 20 tür</p><div class="grant-grid" id="pcGrant"></div></div></div>
 						<div class="step"><div class="no">3</div><div class="in"><h2>Mesaj</h2><label for="pcTitle">Başlık</label><input id="pcTitle" maxlength="80" placeholder="Promosyon hediyesi">
 							<label for="pcBody">Metin (isteğe bağlı)</label><textarea id="pcBody" maxlength="600" placeholder="ör. Facebook grubumuza hoş geldin!"></textarea></div></div>
 					</div>
@@ -1677,7 +1677,7 @@ function seEdit(e) {
 seLoad("xmas");
 
 // --- oyuncular ---
-const PRODUCTS = {"gems_small": ["Küçük Elmas Paketi", "₺29,99"], "gems_medium": ["Orta Elmas Paketi", "₺129,99"], "gems_large": ["Büyük Elmas Paketi", "₺249,99"], "no_ads": ["Reklamsız Paketi", "₺149,99"], "yellow_chest": ["Efsanevi Sandık", "₺249,99"], "starter_pack": ["Başlangıç Paketi", "₺39,99"], "growth_pack": ["Gelişim Paketi", "₺79,99"], "rush_normal": ["Hücum Normal", "₺99,99"], "rush_premium": ["Hücum Premium", "₺299,99"], "gold_card": ["Altın Kart", "₺149,99"], "premium_chest_1": ["Premium Sandık", "₺59,99"], "premium_chest_10": ["Premium Sandık x10", "₺499,99"], "boost_all_1h": ["Bonus 1 Saat", "₺14,99"], "boost_all_24h": ["Bonus 24 Saat", "₺39,99"], "boost_all_7d": ["Bonus 7 Gün", "₺119,99"]};  // data/shop.json + names.json (fiyat: Türkiye)
+const PRODUCTS = {"gems_small": ["Küçük Elmas Paketi", "₺29,99"], "gems_medium": ["Orta Elmas Paketi", "₺129,99"], "gems_large": ["Büyük Elmas Paketi", "₺249,99"], "no_ads": ["Reklamsız Paketi", "₺199,99"], "royal_pack": ["Kral Paketi", "₺499,99"], "yellow_chest": ["Efsanevi Sandık", "₺249,99"], "starter_pack": ["Başlangıç Paketi", "₺39,99"], "growth_pack": ["Gelişim Paketi", "₺79,99"], "rush_normal": ["Hücum Normal", "₺99,99"], "rush_premium": ["Hücum Premium", "₺299,99"], "gold_card": ["Altın Kart", "₺149,99"], "premium_chest_1": ["Premium Sandık", "₺59,99"], "premium_chest_10": ["Premium Sandık x10", "₺499,99"], "boost_all_1h": ["Bonus 1 Saat", "₺14,99"], "boost_all_24h": ["Bonus 24 Saat", "₺39,99"], "boost_all_7d": ["Bonus 7 Gün", "₺119,99"]};  // data/shop.json + names.json (fiyat: Türkiye)
 function prodName(id) { return id ? (PRODUCTS[id] ? PRODUCTS[id][0] : id) : "Ürün kaydı yok"; }
 const PL_FILTERS = [["all", "Hepsi"], ["online", "Son 24 saatte giren"], ["fresh", "Son 7 günde gelen"], ["buyers", "Satın alan"], ["ios", "iPhone"], ["android", "Android"],
 	["lost", "7+ gündür girmeyen"], ["gc", "Game Center"], ["banned", "Yasaklı"], ["suspect", "Şüpheli"]];
@@ -1833,7 +1833,7 @@ function section(title, sub) { const c = el("div", "card"); c.append(el("h2", nu
 
 // --- oyuncu sayfası (sunucu: 0037_player_page.sql + 0016 admin_player_history + 0022 admin_player_detail) ---
 // Oyundaki adlar: data/names.json, items.json, pets.json, mounts.json, rebirth.json, skills.json
-const GN = {"boss":{"hollow_stump":"Kovuk Kütük","forest_elder":"Orman Atası","pine_warden":"Çam Bekçisi","golden_stump":"Altın Kütük","black_pine_lord":"Karaçam Lordu","dry_stump":"Kuru Kütük","crystal_root":"Ametist Kök","dead_elder":"Ölü Kadim","crystal_warden":"Kristal Bekçi","prism_gate":"Prizma Kapısı","moss_giant":"Yosun Devi","shroom_stump":"Mantar Kütüğü","bog_elder":"Bataklık Kadimi","bone_stump":"İskelet Kütüğü","shadow_tree":"Gölge Ağacı","ash_stump":"Kül Kütüğü","magma_lord":"Magma Lordu","sand_monument":"Kum Anıtı","frost_stump":"Buz Kütüğü","thorn_giant":"Diken Devi","knotty_giant":"Budaklı Dev","root_gate":"Kök Kapısı","storm_crystal":"Fırtına Kristali","resin_guard":"Reçine Muhafızı","night_pine":"Gece Çamı","ember_crystal":"Kor Kristal","obsidian_guard":"Obsidyen Muhafız","rotten_root":"Çürük Kök","wraith_tree":"Hortlak Ağaç","magma_tree":"Lav Ağacı","quartz_sentinel":"Kuvars Nöbetçisi","light_titan":"Işık Titanı","tw_33":"Zümrüt Totem","tw_34":"Yakut Kütük","tw_35":"Safir Anıt","tw_36":"Akik Kapı","tw_37":"Kehribar Nöbetçi","tw_38":"Opal Hükümdar","tw_39":"Mercan Anıt","tw_40":"İnci Totem","tw_41":"Gümüş Anıt","tw_42":"Bakır Kütük","tw_43":"Demir Muhafız","tw_44":"Tunç Hükümdar","tw_45":"Granit Kral","tw_46":"Mermer Golem","tw_47":"Bazalt Totem","tw_48":"Çakmak Titan","tw_49":"Kızıl Bekçi","tw_50":"Zifiri Muhafız","tw_51":"Alacakaranlık Kralı","tw_52":"Şafak Devi","tw_53":"Gündoğumu Anıtı","tw_54":"Ayışığı Titanı","tw_55":"Yıldız Heykeli","tw_56":"Güneş Kütüğü","tw_57":"Kuyrukluyıldız Anıtı","tw_58":"Bulut Nöbetçisi","tw_59":"Sis Devi","tw_60":"Kırağı Kapısı","tw_61":"Çığ Lordu","tw_62":"Tipi Heykeli","tw_63":"Dolu Bekçisi","tw_64":"Yağmur Atası","tw_65":"Şimşek Nöbetçisi","tw_66":"Gökgürültüsü Devi","tw_67":"Kasırga Lordu","tw_68":"Rüzgâr Totemi","tw_69":"Volkan Heykeli","tw_70":"Alev Atası","tw_71":"Ateş Muhafızı","tw_72":"Duman Nöbetçisi","tw_73":"Kükürt Lordu","tw_74":"Zehir Kapısı","tw_75":"Asit Totemi","tw_76":"Sarmaşık Atası","tw_77":"Eğrelti Anıtı","tw_78":"Meşe Kapısı","tw_79":"Kayın Nöbetçisi","tw_80":"Sedir Hükümdarı","tw_81":"Ardıç Anıtı","tw_82":"Söğüt Totemi","tw_83":"Kavak Anıtı","tw_84":"Çınar Kütüğü","tw_85":"Bambu Muhafızı","tw_86":"Kiraz Hükümdarı","tw_87":"Lotus Devi","tw_88":"Böğürtlen Golemi","tw_89":"Kaktüs Anıtı","tw_90":"Palmiye Heykeli","tw_91":"Baobab Bekçisi","tw_92":"Mangrov Hükümdarı","tw_93":"Liken Kralı","tw_94":"Spor Devi","tw_95":"Kabuklu Anıt","tw_96":"Boynuzlu Titan","tw_97":"Pençeli Heykel","tw_98":"Dişli Kütük","tw_99":"Pullu Anıt","tw_100":"Kanatlı Nöbetçi","tw_101":"Zırhlı Dev","tw_102":"Kalkanlı Kapı","tw_103":"Taçlı Totem","tw_104":"Mühürlü Heykel","tw_105":"Lanetli Kral","tw_106":"Kutsal Muhafız","tw_107":"Kadim Nöbetçi","tw_108":"Ebedi Titan","tw_109":"Unutulmuş Lord","tw_110":"Kayıp Totem","tw_111":"Sessiz Heykel","tw_112":"Uykusuz Ata","tw_113":"Öfkeli Muhafız","tw_114":"Açgözlü Nöbetçi","tw_115":"Yaşlı Lord","tw_116":"Yalnız Kapı","tw_117":"Kör Totem","tw_118":"Deli Ata","tw_119":"Vahşi Bekçi","tw_120":"Yabani Kapı","tw_121":"Sinsi Lord","tw_122":"Gizemli Dev","tw_123":"Büyülü Anıt","tw_124":"Rünlü Ata","tw_125":"Ruhani Anıt","tw_126":"Hayalet Kütük","tw_127":"Kemik Muhafızı","tw_128":"Kafatası Hükümdarı","tw_129":"Mezar Devi","tw_130":"Kan Golemi","tw_131":"Karanlık Anıt","tw_132":"Aydınlık Heykel","tw_133":"Parlak Bekçi","tw_134":"Soluk Hükümdar","tw_135":"Paslı Nöbetçi","tw_136":"Çatlak Dev","tw_137":"Kırık Anıt","tw_138":"Yanık Kütük","tw_139":"Donmuş Heykel","tw_140":"Erimiş Hükümdar","tw_141":"Taşlaşmış Anıt","tw_142":"Serap Nöbetçisi","tw_143":"Vaha Devi","tw_144":"Kanyon Kapısı","tw_145":"Derin Totem","tw_146":"Mağara Heykeli","tw_147":"Zindan Kralı","tw_148":"Harabe Muhafızı","tw_149":"Tapınak Nöbetçisi","tw_150":"Kale Titanı","tw_151":"Kule Golemi","tw_152":"Fildişi Totem","tw_153":"Kobalt Kral","tw_154":"Turkuaz Bekçi","tw_155":"Nefrit Muhafız","tw_156":"Akuamarin Titan","tw_157":"Platin Lord","tw_158":"Kurşun Kapı","tw_159":"Çelik Totem","tw_160":"Grafit Ata"},"item":{"sword_iron":"Demir Kılıç","bow_hunter":"Avcı Yayı","staff_apprentice":"Çırak Asası","helmet_leather":"Deri Başlık","helmet_iron":"Demir Miğfer","helmet_rune":"Rün Tacı","armor_cloth":"Bez Tunik","armor_chain":"Zincir Zırh","armor_plate":"Levha Zırh","gloves_leather":"Deri Eldiven","gloves_spiked":"Dikenli Eldiven","gloves_swift":"Çevik Eldiven","boots_leather":"Deri Çizme","boots_iron":"Demir Çizme","boots_wind":"Rüzgâr Çizmesi","ring_copper":"Bakır Yüzük","ring_eye":"Şahin Gözü","ring_ruby":"Yakut Yüzük"},"pet":{"fox":["Kömür Tilkisi",0],"mole":["Toprak Köstebeği",0],"frog":["Yaprak Kurbağası",1],"owl":["Gece Baykuşu",1],"cat":["Fener Kedisi",2],"turtle":["Yosun Kaplumbağası",2],"beetle":["Kristal Böcek",3],"raven":["Gölge Kuzgunu",3],"dragon":["Kor Ejderi",4],"phoenix":["Güneş Ankası",4]},"mount":{"boar":"Yaban Domuzu","wolf":"Kır Kurdu","turtle":"Taş Kaplumbağa","deer":"Orman Geyiği","bear":"Boz Ayı","tiger":"Alev Kaplanı","griffin":"Altın Grifon","dragon":"Yavru Ejder"},"up":{"atk":"Hasar","attack_speed":"Saldırı Hızı","gain":"Coin Kazancı","walk_speed":"Hareket Hızı","crit_chance":"Kritik Şansı","crit_damage":"Kritik Hasarı"},"rune":{"damage":"Hasar","crit_chance_r":"Kritik Şansı","crit_damage":"Kritik Hasarı","area_r":"Yetenek Alanı","damage2":"Usta Vuruş","damage3":"Ölümcül Vuruş","crit_chance2":"Keskin Göz","crit_damage2":"Yıkım","damage4":"Rün Kılıcı","boss_dmg_r":"Dev Avcısı","boss_dmg2":"Zayıf Nokta","skill_cd":"Yetenek Bekleme","boss_dmg3":"Boss Öfkesi","boss_dmg4":"Titan Katili","gain":"Coin Kazancı","xp_r":"Tecrübe","offline":"Offline Kazanç","gain2":"Altın Dokunuş","rune_gain":"Rün Bereketi","stone_r":"Taş Ustası","gain3":"Hazine Avcısı","rune_gain2":"Rün Ustası","fast_start":"Hızlı Başlangıç","auto_upgrade":"Otomatik Yükseltme","boss_time":"Boss Süresi","start_coins":"Başlangıç Coin'i","offline2":"Derin Uyku","start_coins2":"Zengin Başlangıç","boss_time2":"Boss Sabrı","breaker":"Kırıcı","tree_r":"Oduncu","rock_r":"Taş Kıran","crystal_r":"Kristal Avcısı","breaker2":"Usta Kırıcı","loot":"Taş Toplayıcı","multi_r":"Çifte Darbe","range_r":"Uzun Kol","loot2":"Ganimet Ustası"},"skill":{"sword":["Kasırga Kesiği","Öfke","Gök Yarığı","Yer Sarsıntısı","Kılıç Fırtınası","Göğün Hükmü"],"bow":["Çoklu Atış","Delici Ok","Ok Yağmuru","Patlayan Ok","Anka Oku","Yıldız Yağmuru"],"staff":["Ateş Topu","Yıldırım Zinciri","Meteor","Buz Fırtınası","Kara Delik","Güneş Patlaması"]}};
+const GN = {"boss":{"hollow_stump":"Kovuk Kütük","forest_elder":"Orman Atası","pine_warden":"Çam Bekçisi","golden_stump":"Altın Kütük","black_pine_lord":"Karaçam Lordu","dry_stump":"Kuru Kütük","crystal_root":"Ametist Kök","dead_elder":"Ölü Kadim","crystal_warden":"Kristal Bekçi","prism_gate":"Prizma Kapısı","moss_giant":"Yosun Devi","shroom_stump":"Mantar Kütüğü","bog_elder":"Bataklık Kadimi","bone_stump":"İskelet Kütüğü","shadow_tree":"Gölge Ağacı","ash_stump":"Kül Kütüğü","magma_lord":"Magma Lordu","sand_monument":"Kum Anıtı","frost_stump":"Buz Kütüğü","thorn_giant":"Diken Devi","knotty_giant":"Budaklı Dev","root_gate":"Kök Kapısı","storm_crystal":"Fırtına Kristali","resin_guard":"Reçine Muhafızı","night_pine":"Gece Çamı","ember_crystal":"Kor Kristal","obsidian_guard":"Obsidyen Muhafız","rotten_root":"Çürük Kök","wraith_tree":"Hortlak Ağaç","magma_tree":"Lav Ağacı","quartz_sentinel":"Kuvars Nöbetçisi","light_titan":"Işık Titanı","tw_33":"Zümrüt Totem","tw_34":"Yakut Kütük","tw_35":"Safir Anıt","tw_36":"Akik Kapı","tw_37":"Kehribar Nöbetçi","tw_38":"Opal Hükümdar","tw_39":"Mercan Anıt","tw_40":"İnci Totem","tw_41":"Gümüş Anıt","tw_42":"Bakır Kütük","tw_43":"Demir Muhafız","tw_44":"Tunç Hükümdar","tw_45":"Granit Kral","tw_46":"Mermer Golem","tw_47":"Bazalt Totem","tw_48":"Çakmak Titan","tw_49":"Kızıl Bekçi","tw_50":"Zifiri Muhafız","tw_51":"Alacakaranlık Kralı","tw_52":"Şafak Devi","tw_53":"Gündoğumu Anıtı","tw_54":"Ayışığı Titanı","tw_55":"Yıldız Heykeli","tw_56":"Güneş Kütüğü","tw_57":"Kuyrukluyıldız Anıtı","tw_58":"Bulut Nöbetçisi","tw_59":"Sis Devi","tw_60":"Kırağı Kapısı","tw_61":"Çığ Lordu","tw_62":"Tipi Heykeli","tw_63":"Dolu Bekçisi","tw_64":"Yağmur Atası","tw_65":"Şimşek Nöbetçisi","tw_66":"Gökgürültüsü Devi","tw_67":"Kasırga Lordu","tw_68":"Rüzgâr Totemi","tw_69":"Volkan Heykeli","tw_70":"Alev Atası","tw_71":"Ateş Muhafızı","tw_72":"Duman Nöbetçisi","tw_73":"Kükürt Lordu","tw_74":"Zehir Kapısı","tw_75":"Asit Totemi","tw_76":"Sarmaşık Atası","tw_77":"Eğrelti Anıtı","tw_78":"Meşe Kapısı","tw_79":"Kayın Nöbetçisi","tw_80":"Sedir Hükümdarı","tw_81":"Ardıç Anıtı","tw_82":"Söğüt Totemi","tw_83":"Kavak Anıtı","tw_84":"Çınar Kütüğü","tw_85":"Bambu Muhafızı","tw_86":"Kiraz Hükümdarı","tw_87":"Lotus Devi","tw_88":"Böğürtlen Golemi","tw_89":"Kaktüs Anıtı","tw_90":"Palmiye Heykeli","tw_91":"Baobab Bekçisi","tw_92":"Mangrov Hükümdarı","tw_93":"Liken Kralı","tw_94":"Spor Devi","tw_95":"Kabuklu Anıt","tw_96":"Boynuzlu Titan","tw_97":"Pençeli Heykel","tw_98":"Dişli Kütük","tw_99":"Pullu Anıt","tw_100":"Kanatlı Nöbetçi","tw_101":"Zırhlı Dev","tw_102":"Kalkanlı Kapı","tw_103":"Taçlı Totem","tw_104":"Mühürlü Heykel","tw_105":"Lanetli Kral","tw_106":"Kutsal Muhafız","tw_107":"Kadim Nöbetçi","tw_108":"Ebedi Titan","tw_109":"Unutulmuş Lord","tw_110":"Kayıp Totem","tw_111":"Sessiz Heykel","tw_112":"Uykusuz Ata","tw_113":"Öfkeli Muhafız","tw_114":"Açgözlü Nöbetçi","tw_115":"Yaşlı Lord","tw_116":"Yalnız Kapı","tw_117":"Kör Totem","tw_118":"Deli Ata","tw_119":"Vahşi Bekçi","tw_120":"Yabani Kapı","tw_121":"Sinsi Lord","tw_122":"Gizemli Dev","tw_123":"Büyülü Anıt","tw_124":"Rünlü Ata","tw_125":"Ruhani Anıt","tw_126":"Hayalet Kütük","tw_127":"Kemik Muhafızı","tw_128":"Kafatası Hükümdarı","tw_129":"Mezar Devi","tw_130":"Kan Golemi","tw_131":"Karanlık Anıt","tw_132":"Aydınlık Heykel","tw_133":"Parlak Bekçi","tw_134":"Soluk Hükümdar","tw_135":"Paslı Nöbetçi","tw_136":"Çatlak Dev","tw_137":"Kırık Anıt","tw_138":"Yanık Kütük","tw_139":"Donmuş Heykel","tw_140":"Erimiş Hükümdar","tw_141":"Taşlaşmış Anıt","tw_142":"Serap Nöbetçisi","tw_143":"Vaha Devi","tw_144":"Kanyon Kapısı","tw_145":"Derin Totem","tw_146":"Mağara Heykeli","tw_147":"Zindan Kralı","tw_148":"Harabe Muhafızı","tw_149":"Tapınak Nöbetçisi","tw_150":"Kale Titanı","tw_151":"Kule Golemi","tw_152":"Fildişi Totem","tw_153":"Kobalt Kral","tw_154":"Turkuaz Bekçi","tw_155":"Nefrit Muhafız","tw_156":"Akuamarin Titan","tw_157":"Platin Lord","tw_158":"Kurşun Kapı","tw_159":"Çelik Totem","tw_160":"Grafit Ata"},"item":{"sword_iron":"Demir Kılıç","bow_hunter":"Avcı Yayı","staff_apprentice":"Çırak Asası","helmet_leather":"Deri Başlık","helmet_iron":"Demir Miğfer","helmet_rune":"Rün Tacı","armor_cloth":"Bez Tunik","armor_chain":"Zincir Zırh","armor_plate":"Levha Zırh","gloves_leather":"Deri Eldiven","gloves_spiked":"Dikenli Eldiven","gloves_swift":"Çevik Eldiven","boots_leather":"Deri Çizme","boots_iron":"Demir Çizme","boots_wind":"Rüzgâr Çizmesi","ring_copper":"Bakır Yüzük","ring_eye":"Şahin Gözü","ring_ruby":"Yakut Yüzük"},"pet":{"fox":["Kömür Tilkisi",0],"mole":["Toprak Köstebeği",0],"frog":["Yaprak Kurbağası",1],"owl":["Gece Baykuşu",1],"cat":["Fener Kedisi",2],"turtle":["Yosun Kaplumbağası",2],"beetle":["Kristal Böcek",3],"raven":["Gölge Kuzgunu",3],"dragon":["Kor Ejderi",4],"phoenix":["Güneş Ankası",4],"hedgehog":["Diken Kirpi",1],"snake":["Zehir Yılanı",2],"monkey":["Hazine Maymunu",3],"rabbit":["Ay Tavşanı",3],"lion":["Kral Aslan",4]},"mount":{"boar":"Yaban Domuzu","wolf":"Kır Kurdu","turtle":"Taş Kaplumbağa","deer":"Orman Geyiği","bear":"Boz Ayı","tiger":"Alev Kaplanı","griffin":"Altın Grifon","dragon":"Yavru Ejder","ram":"Dağ Koçu","unicorn":"Yıldız Tekboynuz","mammoth":"Buz Mamutu"},"up":{"atk":"Hasar","attack_speed":"Saldırı Hızı","gain":"Coin Kazancı","walk_speed":"Hareket Hızı","crit_chance":"Kritik Şansı","crit_damage":"Kritik Hasarı"},"rune":{"damage":"Hasar","crit_chance_r":"Kritik Şansı","crit_damage":"Kritik Hasarı","area_r":"Yetenek Alanı","damage2":"Usta Vuruş","damage3":"Ölümcül Vuruş","crit_chance2":"Keskin Göz","crit_damage2":"Yıkım","damage4":"Rün Kılıcı","boss_dmg_r":"Dev Avcısı","boss_dmg2":"Zayıf Nokta","skill_cd":"Yetenek Bekleme","boss_dmg3":"Boss Öfkesi","boss_dmg4":"Titan Katili","gain":"Coin Kazancı","xp_r":"Tecrübe","offline":"Offline Kazanç","gain2":"Altın Dokunuş","rune_gain":"Rün Bereketi","stone_r":"Taş Ustası","gain3":"Hazine Avcısı","rune_gain2":"Rün Ustası","fast_start":"Hızlı Başlangıç","auto_upgrade":"Otomatik Yükseltme","boss_time":"Boss Süresi","start_coins":"Başlangıç Coin'i","offline2":"Derin Uyku","start_coins2":"Zengin Başlangıç","boss_time2":"Boss Sabrı","breaker":"Kırıcı","tree_r":"Oduncu","rock_r":"Taş Kıran","crystal_r":"Kristal Avcısı","breaker2":"Usta Kırıcı","loot":"Taş Toplayıcı","multi_r":"Çifte Darbe","range_r":"Uzun Kol","loot2":"Ganimet Ustası"},"skill":{"sword":["Kasırga Kesiği","Öfke","Gök Yarığı","Yer Sarsıntısı","Kılıç Fırtınası","Göğün Hükmü"],"bow":["Çoklu Atış","Delici Ok","Ok Yağmuru","Patlayan Ok","Anka Oku","Yıldız Yağmuru"],"staff":["Ateş Topu","Yıldırım Zinciri","Meteor","Buz Fırtınası","Kara Delik","Güneş Patlaması"]}};
 const RARITY = [["Sıradan", "#9aa0a6"], ["Sıra Dışı", "#4caf50"], ["Nadir", "#2f80ed"], ["Epik", "#9b51e0"], ["Efsanevi", "#f2c94c"], ["Mistik", "#ee4444"], ["Mistik 1", "#ee4444"], ["Mistik 2", "#ee4444"], ["Mistik 3", "#ee4444"]];
 const SLOTS = [["weapon", "Silah"], ["helmet", "Başlık"], ["armor", "Zırh"], ["gloves", "Eldiven"], ["boots", "Bot"], ["ring", "Yüzük"]];
 const PP_TABS = [["sum", "Özet"], ["moves", "Hareketler"], ["grow", "İlerleme"], ["hero", "Karakter"], ["money", "Alım ve reklam"], ["talk", "Mesajlar"]];
@@ -2386,45 +2386,66 @@ function drawLog() {
 // --- promosyon kodları (2026-11-03, 0014_mailbox.sql) ---
 // 2026-12-04: doğrudan hediye de var (admin_mail_send / admin_mail_list / admin_mail_delete).
 // Ödül biçimi oyunla aynı (data/shop.json): tek parça {type, amount} ya da {type: "bundle", parts: [...]}.
-const GRANT_KINDS = [["diamonds", "Elmas"], ["stones", "Yükseltme Taşı"], ["ench_stones", "Efsun Taşı"], ["keys", "Boss Anahtarı"],
-	["premium_keys", "Premium Anahtar"], ["tower_tickets", "Kule Bileti"], ["pet_egg", "Pet Yumurtası"],
-	// 2026-12-26 (0025_mail_coins_no_ads.sql): coin DAKİKA ile verilir (oyuncunun kendi kazancı); ikisini de yalnız 1.1.1 ve üstü alabilir.
-	["coins", "Coin (dakikalık kazanç)"], ["no_ads", "Reklamsız Paketi"]];
+// 2026-12-30 (Feridun: "oyunda ne var ne yok her şeyi gönderebilmeliyim"; 0042_mail_all_grants.sql): [tür, ad, tek seferde en çok].
+// KURAL: oyuna yeni ödül türü eklenince MailService.GRANT_MAX, rh_grant_ok ve burası birlikte güncellenir.
+const GRANT_KINDS = [["diamonds", "Elmas", 100000], ["stones", "Yükseltme Taşı", 100000], ["ench_stones", "Efsun Taşı", 100000], ["keys", "Boss Anahtarı", 100000],
+	["premium_keys", "Premium Anahtar", 100000], ["tower_tickets", "Kule Bileti", 100000], ["pet_egg", "Pet Yumurtası", 100000],
+	["horseshoes", "Nal", 100000], ["skill_books", "Yetenek Kitabı", 100000], ["pet_food", "Pet Maması", 100000], ["runes", "Rün", 100000],
+	["season_tokens", "Etkinlik jetonu", 100000], ["premium_chest", "Premium Sandık", 50], ["yellow_chest", "Efsanevi Sandık", 20], ["levels", "Seviye", 200],
+	// 2026-12-26 (0025_mail_coins_no_ads.sql): coin DAKİKA ile verilir (oyuncunun kendi kazancı).
+	["coins", "Coin (dakikalık kazanç)"], ["boosts", "Hasar, hız, coin bonusu"], ["gold_card", "Altın Kart"], ["no_ads", "Reklamsız Paketi"],
+	["rush_pass", "Hücum paketi"], ["costume", "Karakter"], ["mount", "Binek"], ["pet", "Pet"]];
 const COIN_CHOICES = [[0, "Yok"], [30, "30 dakikalık"], [60, "1 saatlik"], [240, "4 saatlik"], [720, "12 saatlik"], [1440, "1 günlük"], [4320, "3 günlük"], [10080, "1 haftalık"]];
-const NO_ADS_CHOICES = [[0, "Yok"], [1, "Ver (kalıcı)"]];
-const GRANT_CHOICES = { coins: COIN_CHOICES, no_ads: NO_ADS_CHOICES };
-const GRANT_NAME = Object.fromEntries(GRANT_KINDS);
+const GRANT_CHOICES = { coins: COIN_CHOICES, no_ads: [[0, "Yok"], [1, "Ver (kalıcı)"]],
+	boosts: [[0, "Yok"], [30, "30 dakika"], [60, "1 saat"], [240, "4 saat"], [1440, "1 gün"], [4320, "3 gün"], [10080, "1 hafta"]],
+	gold_card: [[0, "Yok"], [7, "7 gün"], [15, "15 gün"], [30, "30 gün"], [90, "90 gün"], [365, "1 yıl"]] };
+// Kimlikle verilenler: değer = kimlik
+const GRANT_IDS = { rush_pass: [["normal", "Normal"], ["premium", "Premium (Normal dahil)"]],
+	costume: [["noel", "Noel Ruhu"], ["ice_king", "Buz Kralı"], ["ember", "Kor Savaşçısı"], ["shadow", "Gölge Avcısı"], ["sun", "Güneş Şövalyesi"], ["forest", "Orman Bekçisi"], ["carnival", "Karnaval Kahramanı"], ["dragon", "Ejder Lordu"], ["cat", "Kedi"], ["frog", "Kurbağa"], ["panda", "Panda"], ["pumpkin", "Balkabağı Kafa"], ["pirate", "Korsan"], ["robot", "Robot"], ["skeleton", "İskelet"], ["samurai", "Samuray"], ["astronaut", "Astronot"], ["shark", "Köpekbalığı"], ["ninja", "Ninja"], ["viking", "Viking"], ["wizard", "Büyücü"], ["alien", "Uzaylı"]],
+	mount: [["boar", "Yaban Domuzu"], ["wolf", "Kır Kurdu"], ["turtle", "Taş Kaplumbağa"], ["deer", "Orman Geyiği"], ["bear", "Boz Ayı"], ["tiger", "Alev Kaplanı"], ["griffin", "Altın Grifon"], ["dragon", "Yavru Ejder"], ["ram", "Dağ Koçu"], ["unicorn", "Yıldız Tekboynuz"], ["mammoth", "Buz Mamutu"]],
+	pet: [["fox", "Kömür Tilkisi"], ["mole", "Toprak Köstebeği"], ["frog", "Yaprak Kurbağası"], ["owl", "Gece Baykuşu"], ["cat", "Fener Kedisi"], ["turtle", "Yosun Kaplumbağası"], ["beetle", "Kristal Böcek"], ["raven", "Gölge Kuzgunu"], ["dragon", "Kor Ejderi"], ["phoenix", "Güneş Ankası"], ["hedgehog", "Diken Kirpi"], ["snake", "Zehir Yılanı"], ["monkey", "Hazine Maymunu"], ["rabbit", "Ay Tavşanı"], ["lion", "Kral Aslan"]] };
+const GRANT_ITEMS = [["sword_iron", "Demir Kılıç (Silah)"], ["bow_hunter", "Avcı Yayı (Silah)"], ["staff_apprentice", "Çırak Asası (Silah)"], ["helmet_leather", "Deri Başlık (Kask)"], ["helmet_iron", "Demir Miğfer (Kask)"], ["helmet_rune", "Rün Tacı (Kask)"], ["armor_cloth", "Bez Tunik (Zırh)"], ["armor_chain", "Zincir Zırh (Zırh)"], ["armor_plate", "Levha Zırh (Zırh)"], ["gloves_leather", "Deri Eldiven (Eldiven)"], ["gloves_spiked", "Dikenli Eldiven (Eldiven)"], ["gloves_swift", "Çevik Eldiven (Eldiven)"], ["boots_leather", "Deri Çizme (Bot)"], ["boots_iron", "Demir Çizme (Bot)"], ["boots_wind", "Rüzgâr Çizmesi (Bot)"], ["ring_copper", "Bakır Yüzük (Yüzük)"], ["ring_eye", "Şahin Gözü (Yüzük)"], ["ring_ruby", "Yakut Yüzük (Yüzük)"]];
+const GRANT_RARITY = ["Sıradan", "Sıra Dışı", "Nadir", "Epik", "Efsanevi", "Mistik", "Mistik 1", "Mistik 2", "Mistik 3"];
+const GRANT_NAME = Object.fromEntries(GRANT_KINDS.map(([k, n]) => [k, n]));
 function buildGrantInputs(box, onChange) {
-	box.replaceChildren(...GRANT_KINDS.map(([k, label]) => {
-		const d = el("div"); const l = el("label", null, label); const i = el(GRANT_CHOICES[k] ? "select" : "input");
-		if (GRANT_CHOICES[k]) {
-			for (const [v, t] of GRANT_CHOICES[k]) { const o = el("option", null, t); o.value = v; i.append(o); }
-			i.dataset.kind = k; i.onchange = onChange; d.append(l, i); return d;
-		}
-		i.type = "number"; i.min = "0"; i.max = "100000"; i.value = "0"; i.dataset.kind = k; i.oninput = onChange;
-		d.append(l, i); return d;
-	}));
+	const field = (label, ...n) => { const d = el("div"); d.append(el("label", null, label), ...n); return d; };
+	const pick = (list, key, val) => { const s = el("select"); for (const [v, t] of list) { const o = el("option", null, t); o.value = v; s.append(o); } s.dataset[key] = val; s.onchange = onChange; return s; };
+	const count = (key, val, max, v) => { const i = el("input"); i.type = "number"; i.min = "0"; i.max = String(max); i.value = v; i.dataset[key] = val; i.oninput = onChange; return i; };
+	box.replaceChildren(...GRANT_KINDS.map(([k, label, max]) => field(label, GRANT_CHOICES[k] ? pick(GRANT_CHOICES[k], "kind", k)
+		: GRANT_IDS[k] ? pick([["", "Yok"], ...GRANT_IDS[k]], "gid", k) : count("kind", k, max, "0"))),
+	field("Eşya", pick([["", "Yok"], ...GRANT_ITEMS], "item", "id")), field("Eşya nadirliği", pick(GRANT_RARITY.map((n, i) => [i, n]), "item", "rarity")), field("Eşya adedi", count("item", "amount", 20, "1")));
+	box.querySelector('[data-item="rarity"]').value = "4";
 }
 function readGrant(box) {
-	const parts = [...box.querySelectorAll("input, select")].map((i) => ({ type: i.dataset.kind, amount: Math.floor(Number(i.value) || 0) })).filter((p) => p.amount > 0);
+	const parts = [...box.querySelectorAll("[data-kind]")].map((i) => ({ type: i.dataset.kind, amount: Math.floor(Number(i.value) || 0) })).filter((p) => p.amount > 0);
+	box.querySelectorAll("[data-gid]").forEach((s) => { if (s.value) parts.push({ type: s.dataset.gid, id: s.value, amount: 1 }); });
+	const it = (k) => box.querySelector(`[data-item="${k}"]`).value;
+	if (it("id")) parts.push({ type: "item", id: it("id"), rarity: Number(it("rarity")), amount: Math.max(Math.floor(Number(it("amount")) || 1), 1) });
 	if (!parts.length) return null;
 	return parts.length === 1 ? parts[0] : { type: "bundle", parts };
 }
-// Sunucu (rh_grant_ok) ve oyun (MailService.grant_ok) tek hediyede en çok 6 tür kabul eder; 7 tür "Ödül geçersiz" döner.
-const MAX_GRANT_PARTS = 6;
+// Sunucu (rh_grant_ok) ve oyun (MailService.grant_ok) tek hediyede en çok 20 tür kabul eder.
+const MAX_GRANT_PARTS = 20;
 const coinSpan = (m) => m % 1440 === 0 ? `${m / 1440} günlük` : m % 60 === 0 ? `${m / 60} saatlik` : `${m} dakikalık`;
-const needs111 = (g) => !!g && (g.type === "bundle" ? g.parts : [g]).some((p) => GRANT_CHOICES[p.type]);
-const NEEDS_111 = " Coin ve Reklamsız yalnız 1.1.1 ve üstü sürümde görünür; eski sürümdeki oyuncu güncelleyince alır.";
-function grantTooBig(g) { return !!g && g.type === "bundle" && g.parts.length > MAX_GRANT_PARTS; }
-const TOO_BIG_MSG = `Tek hediyede en fazla ${MAX_GRANT_PARTS} tür ödül olabilir (oyunun sınırı). Bir türü sıfırla, onu ayrı bir hediye olarak gönder.`;
+const grantParts = (g) => !g ? [] : g.type === "bundle" ? g.parts : [g];
+const GRANT_OLD = ["diamonds", "stones", "ench_stones", "keys", "premium_keys", "tower_tickets", "pet_egg"];
+// Hediyeyi görebilen en eski sürüm (sunucudaki rh_grant_ver_ok ile aynı); "" = hepsi.
+const grantVer = (g) => { const p = grantParts(g); return p.length > 6 || p.some((x) => ![...GRANT_OLD, "coins", "no_ads"].includes(x.type)) ? "1.1.2" : p.some((x) => !GRANT_OLD.includes(x.type)) ? "1.1.1" : ""; };
+const verNote = (g) => grantVer(g) ? ` Bu hediye yalnız ${grantVer(g)} ve üstü sürümde görünür; eski sürümdeki oyuncu güncelleyince alır.` : "";
+const grantOver = (g) => grantParts(g).find((p) => p.amount > (p.type === "item" ? 20 : (GRANT_KINDS.find((k) => k[0] === p.type) || [])[2] || 1e9));
+function grantTooBig(g) { return grantParts(g).length > MAX_GRANT_PARTS || !!grantOver(g); }
+const tooBigMsg = (g) => grantOver(g) ? `${GRANT_NAME[grantOver(g).type] || "Eşya"} için miktar çok büyük: en çok ${grantOver(g).type === "item" ? 20 : num(GRANT_KINDS.find((k) => k[0] === grantOver(g).type)[2])}.` : `Tek hediyede en fazla ${MAX_GRANT_PARTS} tür ödül olabilir.`;
 function grantText(g) {
 	if (!g) return "ödülsüz";
-	const parts = g.type === "bundle" ? g.parts : [g];
-	return parts.map((p) => p.type === "no_ads" ? "Reklamsız Paketi" : p.type === "coins" ? `${coinSpan(p.amount)} coin kazancı` : `${Number(p.amount).toLocaleString("tr-TR")} ${GRANT_NAME[p.type] || p.type}`).join(" + ");
+	const nameOf = (p) => (GRANT_IDS[p.type].find((x) => x[0] === p.id) || [, p.id])[1];
+	return grantParts(g).map((p) => p.type === "no_ads" ? "Reklamsız Paketi" : p.type === "coins" ? `${coinSpan(p.amount)} coin kazancı`
+		: p.type === "boosts" ? `${coinSpan(p.amount)} bonus` : p.type === "gold_card" ? `${p.amount} gün Altın Kart`
+		: p.type === "item" ? `${p.amount} ${(GRANT_ITEMS.find((x) => x[0] === p.id) || [, p.id])[1]}, ${GRANT_RARITY[p.rarity]}`
+		: GRANT_IDS[p.type] ? `${GRANT_NAME[p.type]}: ${nameOf(p)}` : `${Number(p.amount).toLocaleString("tr-TR")} ${GRANT_NAME[p.type] || p.type}`).join(" + ");
 }
 function promoPreview() {
 	const max = Number($("pcMax").value) || 0, days = Number($("pcDays").value) || 0;
-	$("pcPreview").textContent = `${$("pcCode").value.trim().toUpperCase() || "KOD"}: ${grantText(readGrant($("pcGrant")))} · ${max ? max + " kişi" : "sınırsız kişi"} · ${days ? days + " gün" : "süresiz"}${needs111(readGrant($("pcGrant"))) ? "." + NEEDS_111 : ""}`;
+	$("pcPreview").textContent = `${$("pcCode").value.trim().toUpperCase() || "KOD"}: ${grantText(readGrant($("pcGrant")))} · ${max ? max + " kişi" : "sınırsız kişi"} · ${days ? days + " gün" : "süresiz"}.${verNote(readGrant($("pcGrant")))}`;
 }
 // Karışmayan harfler (0/O, 1/I yok): HEW-XXXXX
 function randomCode() {
@@ -2449,7 +2470,7 @@ $("pcCreate").onclick = async () => {
 	const code = $("pcCode").value.trim().toUpperCase(), title = $("pcTitle").value.trim() || "Promosyon hediyesi", grant = readGrant($("pcGrant"));
 	if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return say("pcMsg", MAIL_ERR.bad_code, "err");
 	if (!grant) return say("pcMsg", "En az bir ödül gir.", "err");
-	if (grantTooBig(grant)) return say("pcMsg", TOO_BIG_MSG, "err");
+	if (grantTooBig(grant)) return say("pcMsg", tooBigMsg(grant), "err");
 	say("pcMsg", "Oluşturuluyor…");
 	try {
 		const r = await rpc("admin_promo_create", { p_code: code, p_title: title, p_body: $("pcBody").value, p_grant: grant,
@@ -2481,13 +2502,13 @@ async function giftPlayer(id) {
 	return r.items.find((p) => p.public_id === id) || null;
 }
 // Sunucudaki rh_grant_ver_ok ile aynı kural: sürümü bilinmeyen oyuncu da göremez.
-const tooOldFor = (p, g) => needs111(g) && (verCode(p.app_version || "") || 0) < verCode("1.1.1");
-const oldText = (p) => `${p.nickname || p.public_id} ${p.app_version ? p.app_version + " sürümünde" : "bilinmeyen bir sürümde"}. Bu pakette coin ya da Reklamsız olduğu için 1.1.1'e güncelleyene kadar hediyenin TAMAMINI göremez.`;
+const tooOldFor = (p, g) => !!grantVer(g) && (verCode(p.app_version || "") || 0) < verCode(grantVer(g));
+const oldText = (p, g) => `${p.nickname || p.public_id} ${p.app_version ? p.app_version + " sürümünde" : "bilinmeyen bir sürümde"}. Bu hediye ${grantVer(g)} sürümünü istiyor; güncelleyene kadar hediyenin TAMAMINI göremez.`;
 let gfPlayer = null;
 function giftPlayerLine() {
-	const p = gfPlayer, old = !!p && tooOldFor(p, readGrant($("gfGrant")));
+	const p = gfPlayer, g = readGrant($("gfGrant")), old = !!p && tooOldFor(p, g);
 	$("gfCount").style.color = old ? "#ff9d8a" : "";
-	$("gfCount").textContent = !p ? "" : old ? oldText(p) + " Hemen alsın istiyorsan coini / Reklamsız'ı ayrı gönder." : `${p.nickname || "?"} · ${p.app_version || "sürüm bilinmiyor"} ${p.platform || ""}`;
+	$("gfCount").textContent = !p ? "" : old ? oldText(p, g) + " Hemen alsın istiyorsan elmas, taş ve anahtarı ayrı gönder." : `${p.nickname || "?"} · ${p.app_version || "sürüm bilinmiyor"} ${p.platform || ""}`;
 }
 // Seçime uyan oyuncu sayısı; yalnız seçim değişince sorulur.
 function giftCount() {
@@ -2520,8 +2541,8 @@ function giftPreview() {
 	document.querySelectorAll(".gf-many").forEach((x) => x.classList.toggle("hidden", a.one));
 	document.querySelectorAll(".gf-ver").forEach((x) => x.classList.toggle("hidden", !a.op));
 	const g = readGrant($("gfGrant"));
-	$("gfPreview").textContent = `${a.one ? to || "ID" : audienceText(a.platform, a.op, a.ver || "?")}: ${grantText(g)} · ${days} gün içinde alınabilir.${needs111(g) ? NEEDS_111 : ""}`;
-	say("gfMsg", grantTooBig(g) ? TOO_BIG_MSG : "", grantTooBig(g) ? "err" : null);
+	$("gfPreview").textContent = `${a.one ? to || "ID" : audienceText(a.platform, a.op, a.ver || "?")}: ${grantText(g)} · ${days} gün içinde alınabilir.${verNote(g)}`;
+	say("gfMsg", grantTooBig(g) ? tooBigMsg(g) : "", grantTooBig(g) ? "err" : null);
 	giftCount();
 }
 buildGrantInputs($("gfGrant"), giftPreview);
@@ -2535,20 +2556,20 @@ $("gfSend").onclick = async () => {
 	if (a.op && !verOk(a.ver)) return say("gfMsg", "Sürümü 1.1.0 biçiminde yaz.", "err");
 	if (!grant && a.one) return say("gfMsg", "En az bir ödül gir.", "err");
 	if (!grant && !body.trim()) return say("gfMsg", "Ödül gir ya da duyuru için mesaj metni yaz.", "err");
-	if (grantTooBig(grant)) return say("gfMsg", TOO_BIG_MSG, "err");
+	if (grantTooBig(grant)) return say("gfMsg", tooBigMsg(grant), "err");
 	const who = a.one ? `${to} oyuncusu` : audienceText(a.platform, a.op, a.ver), what = grant ? grantText(grant) : "ödülsüz duyuru";
 	let warned = false;
-	if (a.one && needs111(grant)) {
+	if (a.one && grantVer(grant)) {
 		let p;
 		try { p = await giftPlayer(to); } catch (e) { return say("gfMsg", "Oyuncunun sürümü okunamadı, gönderilmedi: " + e.message, "err"); }
 		if (!p) return say("gfMsg", `${to} ID'li oyuncu bulunamadı.`, "err");
 		if (tooOldFor(p, grant)) {
-			if (!await ask("Oyuncu bu hediyeyi şimdi göremez", `${oldText(p)} Hemen alması için coini / Reklamsız'ı çıkarıp ayrı gönder. Paket: ${grantText(grant)}.`, { yes: "Yine de gönder", danger: true })) return;
+			if (!await ask("Oyuncu bu hediyeyi şimdi göremez", `${oldText(p, grant)} Hemen alması için elmas, taş ve anahtarı ayrı gönder. Paket: ${grantText(grant)}.`, { yes: "Yine de gönder", danger: true })) return;
 			warned = true;
 		}
 	}
 	if (!warned && !await ask(grant ? "Hediye gönderilsin mi?" : "Duyuru gönderilsin mi?",
-		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." + (needs111(grant) ? NEEDS_111 : "") : "Posta Kutusu'nda görünür."}`,
+		`${who}: ${what}. ${grant ? "Oyuncu Posta Kutusu'ndan alır; aldıktan sonra geri alınamaz." + verNote(grant) : "Posta Kutusu'nda görünür."}`,
 		{ yes: "Gönder", danger: !a.one })) return;
 	say("gfMsg", "Gönderiliyor…");
 	try {
